@@ -1,0 +1,15 @@
+# Raw dataset — local only, never committed (168 MB)
+test_db-master/
+*.dump
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors / OS
+.DS_Store
+*.swp
+# Download archive — local only
+test_db.zip
