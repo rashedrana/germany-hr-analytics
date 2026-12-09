@@ -1,0 +1,2607 @@
+{
+ "meta": {
+  "project": "HR Analytics — Germany",
+  "dataset": "MySQL employees sample database (datacharmer/test_db)",
+  "dataset_credit": "Created by Fusheng Wang and Carlo Zaniolo at Siemens Corporate Research; schema by Giuseppe Maxia; relational export by Patrick Crews.",
+  "honesty_note": "Published SAMPLE data (generated test data), NOT a real company's real employee records. The dashboard is a German industrial company's HR cockpit built on this data.",
+  "currency": "Salary figures are in the dataset's own units (US dollars in the original MySQL sample data) and are shown as-is.",
+  "reference_date": "2002-01-01",
+  "current_definition": "dept_emp to_date = 9999-01-01",
+  "verified_counts": {
+   "employees": 300024,
+   "departments": 9,
+   "dept_emp": 331603,
+   "dept_manager": 24,
+   "titles": 443308,
+   "salaries": 2844047
+  },
+  "total_rows": 3919015,
+  "salary_files": [
+   {
+    "file": "fact_salary_1.csv",
+    "emp_no_from": 10001,
+    "emp_no_to": 60016,
+    "rows": 475000
+   },
+   {
+    "file": "fact_salary_2.csv",
+    "emp_no_from": 60017,
+    "emp_no_to": 109985,
+    "rows": 475000
+   },
+   {
+    "file": "fact_salary_3.csv",
+    "emp_no_from": 109985,
+    "emp_no_to": 250094,
+    "rows": 475000
+   },
+   {
+    "file": "fact_salary_4.csv",
+    "emp_no_from": 250094,
+    "emp_no_to": 400247,
+    "rows": 475000
+   },
+   {
+    "file": "fact_salary_5.csv",
+    "emp_no_from": 400247,
+    "emp_no_to": 450383,
+    "rows": 475000
+   },
+   {
+    "file": "fact_salary_6.csv",
+    "emp_no_from": 450383,
+    "emp_no_to": 499999,
+    "rows": 469047
+   }
+  ],
+  "questions": [
+   {
+    "id": "q01",
+    "title": "How has headcount changed over time?",
+    "visual": "line"
+   },
+   {
+    "id": "q02",
+    "title": "Hires vs leavers — is the workforce growing?",
+    "visual": "waterfall"
+   },
+   {
+    "id": "q03",
+    "title": "Which department is the largest today?",
+    "visual": "bar"
+   },
+   {
+    "id": "q04",
+    "title": "What is the gender mix, overall and by department?",
+    "visual": "donut"
+   },
+   {
+    "id": "q05",
+    "title": "How old is the workforce?",
+    "visual": "bar"
+   },
+   {
+    "id": "q06",
+    "title": "How long do people stay? (tenure)",
+    "visual": "bar"
+   },
+   {
+    "id": "q07",
+    "title": "How are current salaries distributed?",
+    "visual": "bar"
+   },
+   {
+    "id": "q08",
+    "title": "Which department pays best on average?",
+    "visual": "bar"
+   },
+   {
+    "id": "q09",
+    "title": "How has the average salary grown since 1985?",
+    "visual": "line"
+   },
+   {
+    "id": "q10",
+    "title": "Is there a gender pay gap?",
+    "visual": "bar"
+   },
+   {
+    "id": "q11",
+    "title": "Which titles are most common today?",
+    "visual": "treemap"
+   },
+   {
+    "id": "q12",
+    "title": "What does the title pyramid look like?",
+    "visual": "funnel"
+   },
+   {
+    "id": "q13",
+    "title": "How many managers per department — and their span of control?",
+    "visual": "bar"
+   },
+   {
+    "id": "q14",
+    "title": "Gender mix by department",
+    "visual": "heatmap"
+   },
+   {
+    "id": "q15",
+    "title": "When was each department's workforce hired?",
+    "visual": "heatmap"
+   },
+   {
+    "id": "q16",
+    "title": "What does each title pay on average?",
+    "visual": "bar"
+   },
+   {
+    "id": "q17",
+    "title": "Does pay rise with tenure?",
+    "visual": "bubble"
+   },
+   {
+    "id": "q18",
+    "title": "How did department pay grow, 1990 vs 2001?",
+    "visual": "slope"
+   },
+   {
+    "id": "q19",
+    "title": "Workforce composition at a glance",
+    "visual": "waffle"
+   },
+   {
+    "id": "q20",
+    "title": "Headcount today vs the all-time peak",
+    "visual": "gauge"
+   },
+   {
+    "id": "q21",
+    "title": "Age structure by department",
+    "visual": "small_multiples"
+   }
+  ]
+ },
+ "years": [
+  1985,
+  1986,
+  1987,
+  1988,
+  1989,
+  1990,
+  1991,
+  1992,
+  1993,
+  1994,
+  1995,
+  1996,
+  1997,
+  1998,
+  1999,
+  2000,
+  2001,
+  2002
+ ],
+ "headcount_by_year": [
+  {
+   "year": 1985,
+   "headcount": 35227
+  },
+  {
+   "year": 1986,
+   "headcount": 71003
+  },
+  {
+   "year": 1987,
+   "headcount": 103836
+  },
+  {
+   "year": 1988,
+   "headcount": 134367
+  },
+  {
+   "year": 1989,
+   "headcount": 161473
+  },
+  {
+   "year": 1990,
+   "headcount": 185489
+  },
+  {
+   "year": 1991,
+   "headcount": 206174
+  },
+  {
+   "year": 1992,
+   "headcount": 224259
+  },
+  {
+   "year": 1993,
+   "headcount": 239289
+  },
+  {
+   "year": 1994,
+   "headcount": 250989
+  },
+  {
+   "year": 1995,
+   "headcount": 259365
+  },
+  {
+   "year": 1996,
+   "headcount": 264609
+  },
+  {
+   "year": 1997,
+   "headcount": 266209
+  },
+  {
+   "year": 1998,
+   "headcount": 264423
+  },
+  {
+   "year": 1999,
+   "headcount": 258973
+  },
+  {
+   "year": 2000,
+   "headcount": 251376
+  },
+  {
+   "year": 2001,
+   "headcount": 244135
+  },
+  {
+   "year": 2002,
+   "headcount": 240124
+  }
+ ],
+ "headcount_waterfall": [
+  {
+   "label": "1985",
+   "value": 35227,
+   "kind": "start"
+  },
+  {
+   "label": "1986",
+   "value": 36150,
+   "kind": "hires"
+  },
+  {
+   "label": "1986",
+   "value": -374,
+   "kind": "leavers"
+  },
+  {
+   "label": "1987",
+   "value": 33501,
+   "kind": "hires"
+  },
+  {
+   "label": "1987",
+   "value": -668,
+   "kind": "leavers"
+  },
+  {
+   "label": "1988",
+   "value": 31436,
+   "kind": "hires"
+  },
+  {
+   "label": "1988",
+   "value": -905,
+   "kind": "leavers"
+  },
+  {
+   "label": "1989",
+   "value": 28394,
+   "kind": "hires"
+  },
+  {
+   "label": "1989",
+   "value": -1288,
+   "kind": "leavers"
+  },
+  {
+   "label": "1990",
+   "value": 25610,
+   "kind": "hires"
+  },
+  {
+   "label": "1990",
+   "value": -1594,
+   "kind": "leavers"
+  },
+  {
+   "label": "1991",
+   "value": 22568,
+   "kind": "hires"
+  },
+  {
+   "label": "1991",
+   "value": -1883,
+   "kind": "leavers"
+  },
+  {
+   "label": "1992",
+   "value": 20402,
+   "kind": "hires"
+  },
+  {
+   "label": "1992",
+   "value": -2317,
+   "kind": "leavers"
+  },
+  {
+   "label": "1993",
+   "value": 17772,
+   "kind": "hires"
+  },
+  {
+   "label": "1993",
+   "value": -2742,
+   "kind": "leavers"
+  },
+  {
+   "label": "1994",
+   "value": 14835,
+   "kind": "hires"
+  },
+  {
+   "label": "1994",
+   "value": -3135,
+   "kind": "leavers"
+  },
+  {
+   "label": "1995",
+   "value": 12115,
+   "kind": "hires"
+  },
+  {
+   "label": "1995",
+   "value": -3739,
+   "kind": "leavers"
+  },
+  {
+   "label": "1996",
+   "value": 9574,
+   "kind": "hires"
+  },
+  {
+   "label": "1996",
+   "value": -4330,
+   "kind": "leavers"
+  },
+  {
+   "label": "1997",
+   "value": 6669,
+   "kind": "hires"
+  },
+  {
+   "label": "1997",
+   "value": -5069,
+   "kind": "leavers"
+  },
+  {
+   "label": "1998",
+   "value": 4155,
+   "kind": "hires"
+  },
+  {
+   "label": "1998",
+   "value": -5941,
+   "kind": "leavers"
+  },
+  {
+   "label": "1999",
+   "value": 1514,
+   "kind": "hires"
+  },
+  {
+   "label": "1999",
+   "value": -6964,
+   "kind": "leavers"
+  },
+  {
+   "label": "2000",
+   "value": 13,
+   "kind": "hires"
+  },
+  {
+   "label": "2000",
+   "value": -7610,
+   "kind": "leavers"
+  },
+  {
+   "label": "2001",
+   "value": 0,
+   "kind": "hires"
+  },
+  {
+   "label": "2001",
+   "value": -7241,
+   "kind": "leavers"
+  },
+  {
+   "label": "2002",
+   "value": 0,
+   "kind": "hires"
+  },
+  {
+   "label": "2002",
+   "value": -4011,
+   "kind": "leavers"
+  },
+  {
+   "label": "2002",
+   "value": 240124,
+   "kind": "end"
+  }
+ ],
+ "hires_by_year": [
+  {
+   "year": 1985,
+   "hires": 35316,
+   "leavers": 89,
+   "net": 35227
+  },
+  {
+   "year": 1986,
+   "hires": 36150,
+   "leavers": 374,
+   "net": 35776
+  },
+  {
+   "year": 1987,
+   "hires": 33501,
+   "leavers": 668,
+   "net": 32833
+  },
+  {
+   "year": 1988,
+   "hires": 31436,
+   "leavers": 905,
+   "net": 30531
+  },
+  {
+   "year": 1989,
+   "hires": 28394,
+   "leavers": 1288,
+   "net": 27106
+  },
+  {
+   "year": 1990,
+   "hires": 25610,
+   "leavers": 1594,
+   "net": 24016
+  },
+  {
+   "year": 1991,
+   "hires": 22568,
+   "leavers": 1883,
+   "net": 20685
+  },
+  {
+   "year": 1992,
+   "hires": 20402,
+   "leavers": 2317,
+   "net": 18085
+  },
+  {
+   "year": 1993,
+   "hires": 17772,
+   "leavers": 2742,
+   "net": 15030
+  },
+  {
+   "year": 1994,
+   "hires": 14835,
+   "leavers": 3135,
+   "net": 11700
+  },
+  {
+   "year": 1995,
+   "hires": 12115,
+   "leavers": 3739,
+   "net": 8376
+  },
+  {
+   "year": 1996,
+   "hires": 9574,
+   "leavers": 4330,
+   "net": 5244
+  },
+  {
+   "year": 1997,
+   "hires": 6669,
+   "leavers": 5069,
+   "net": 1600
+  },
+  {
+   "year": 1998,
+   "hires": 4155,
+   "leavers": 5941,
+   "net": -1786
+  },
+  {
+   "year": 1999,
+   "hires": 1514,
+   "leavers": 6964,
+   "net": -5450
+  },
+  {
+   "year": 2000,
+   "hires": 13,
+   "leavers": 7610,
+   "net": -7597
+  },
+  {
+   "year": 2001,
+   "hires": 0,
+   "leavers": 7241,
+   "net": -7241
+  },
+  {
+   "year": 2002,
+   "hires": 0,
+   "leavers": 4011,
+   "net": -4011
+  }
+ ],
+ "headcount_by_dept": [
+  {
+   "dept_no": "d005",
+   "dept": "Development",
+   "headcount": 61386
+  },
+  {
+   "dept_no": "d004",
+   "dept": "Production",
+   "headcount": 53304
+  },
+  {
+   "dept_no": "d007",
+   "dept": "Sales",
+   "headcount": 37701
+  },
+  {
+   "dept_no": "d009",
+   "dept": "Customer Service",
+   "headcount": 17569
+  },
+  {
+   "dept_no": "d008",
+   "dept": "Research",
+   "headcount": 15441
+  },
+  {
+   "dept_no": "d001",
+   "dept": "Marketing",
+   "headcount": 14842
+  },
+  {
+   "dept_no": "d006",
+   "dept": "Quality Management",
+   "headcount": 14546
+  },
+  {
+   "dept_no": "d003",
+   "dept": "Human Resources",
+   "headcount": 12898
+  },
+  {
+   "dept_no": "d002",
+   "dept": "Finance",
+   "headcount": 12437
+  }
+ ],
+ "gender": {
+  "overall": {
+   "M": 144114,
+   "F": 96010
+  },
+  "by_dept": [
+   {
+    "dept_no": "d001",
+    "dept": "Marketing",
+    "F": 5864,
+    "M": 8978
+   },
+   {
+    "dept_no": "d002",
+    "dept": "Finance",
+    "F": 5014,
+    "M": 7423
+   },
+   {
+    "dept_no": "d003",
+    "dept": "Human Resources",
+    "F": 5147,
+    "M": 7751
+   },
+   {
+    "dept_no": "d004",
+    "dept": "Production",
+    "F": 21393,
+    "M": 31911
+   },
+   {
+    "dept_no": "d005",
+    "dept": "Development",
+    "F": 24533,
+    "M": 36853
+   },
+   {
+    "dept_no": "d006",
+    "dept": "Quality Management",
+    "F": 5872,
+    "M": 8674
+   },
+   {
+    "dept_no": "d007",
+    "dept": "Sales",
+    "F": 14999,
+    "M": 22702
+   },
+   {
+    "dept_no": "d008",
+    "dept": "Research",
+    "F": 6181,
+    "M": 9260
+   },
+   {
+    "dept_no": "d009",
+    "dept": "Customer Service",
+    "F": 7007,
+    "M": 10562
+   }
+  ]
+ },
+ "age_bands": [
+  {
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "band": "35–39",
+   "count": 56809
+  },
+  {
+   "band": "40–44",
+   "count": 92376
+  },
+  {
+   "band": "45–49",
+   "count": 90939
+  },
+  {
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "band": "60+",
+   "count": 0
+  }
+ ],
+ "tenure_bands": [
+  {
+   "band": "<1 yr",
+   "count": 0
+  },
+  {
+   "band": "1–2 yrs",
+   "count": 1207
+  },
+  {
+   "band": "3–4 yrs",
+   "count": 8620
+  },
+  {
+   "band": "5–9 yrs",
+   "count": 59914
+  },
+  {
+   "band": "10–14 yrs",
+   "count": 113185
+  },
+  {
+   "band": "15+ yrs",
+   "count": 57198
+  }
+ ],
+ "salary_bands": [
+  {
+   "band": "<40k",
+   "count": 85
+  },
+  {
+   "band": "40–50k",
+   "count": 20220
+  },
+  {
+   "band": "50–60k",
+   "count": 44666
+  },
+  {
+   "band": "60–70k",
+   "count": 56236
+  },
+  {
+   "band": "70–80k",
+   "count": 49128
+  },
+  {
+   "band": "80–90k",
+   "count": 32351
+  },
+  {
+   "band": "90–100k",
+   "count": 19939
+  },
+  {
+   "band": "100k+",
+   "count": 17499
+  }
+ ],
+ "avg_salary_by_dept": [
+  {
+   "dept_no": "d007",
+   "dept": "Sales",
+   "avg_salary": 88853,
+   "headcount": 37701
+  },
+  {
+   "dept_no": "d001",
+   "dept": "Marketing",
+   "avg_salary": 80059,
+   "headcount": 14842
+  },
+  {
+   "dept_no": "d002",
+   "dept": "Finance",
+   "avg_salary": 78560,
+   "headcount": 12437
+  },
+  {
+   "dept_no": "d008",
+   "dept": "Research",
+   "avg_salary": 67913,
+   "headcount": 15441
+  },
+  {
+   "dept_no": "d004",
+   "dept": "Production",
+   "avg_salary": 67843,
+   "headcount": 53304
+  },
+  {
+   "dept_no": "d005",
+   "dept": "Development",
+   "avg_salary": 67658,
+   "headcount": 61386
+  },
+  {
+   "dept_no": "d009",
+   "dept": "Customer Service",
+   "avg_salary": 67285,
+   "headcount": 17569
+  },
+  {
+   "dept_no": "d006",
+   "dept": "Quality Management",
+   "avg_salary": 65442,
+   "headcount": 14546
+  },
+  {
+   "dept_no": "d003",
+   "dept": "Human Resources",
+   "avg_salary": 63922,
+   "headcount": 12898
+  }
+ ],
+ "avg_salary_by_year": [
+  {
+   "year": 1985,
+   "avg_salary": 53182,
+   "periods": 18293
+  },
+  {
+   "year": 1986,
+   "avg_salary": 54085,
+   "periods": 37957
+  },
+  {
+   "year": 1987,
+   "avg_salary": 54960,
+   "periods": 57440
+  },
+  {
+   "year": 1988,
+   "avg_salary": 55862,
+   "periods": 76896
+  },
+  {
+   "year": 1989,
+   "avg_salary": 56841,
+   "periods": 95957
+  },
+  {
+   "year": 1990,
+   "avg_salary": 57839,
+   "periods": 114561
+  },
+  {
+   "year": 1991,
+   "avg_salary": 58804,
+   "periods": 132624
+  },
+  {
+   "year": 1992,
+   "avg_salary": 59759,
+   "periods": 151072
+  },
+  {
+   "year": 1993,
+   "avg_salary": 60754,
+   "periods": 168139
+  },
+  {
+   "year": 1994,
+   "avg_salary": 61728,
+   "periods": 185159
+  },
+  {
+   "year": 1995,
+   "avg_salary": 62681,
+   "periods": 201637
+  },
+  {
+   "year": 1996,
+   "avg_salary": 63619,
+   "periods": 218309
+  },
+  {
+   "year": 1997,
+   "avg_salary": 64565,
+   "periods": 233190
+  },
+  {
+   "year": 1998,
+   "avg_salary": 65540,
+   "periods": 247489
+  },
+  {
+   "year": 1999,
+   "avg_salary": 66525,
+   "periods": 260957
+  },
+  {
+   "year": 2000,
+   "avg_salary": 68556,
+   "periods": 255785
+  },
+  {
+   "year": 2001,
+   "avg_salary": 70695,
+   "periods": 247652
+  },
+  {
+   "year": 2002,
+   "avg_salary": 72684,
+   "periods": 140930
+  }
+ ],
+ "avg_salary_by_gender": [
+  {
+   "gender": "F",
+   "avg_salary": 71964,
+   "headcount": 96010
+  },
+  {
+   "gender": "M",
+   "avg_salary": 72045,
+   "headcount": 144114
+  }
+ ],
+ "titles_current": [
+  {
+   "title": "Senior Engineer",
+   "count": 85939
+  },
+  {
+   "title": "Senior Staff",
+   "count": 82024
+  },
+  {
+   "title": "Engineer",
+   "count": 30983
+  },
+  {
+   "title": "Staff",
+   "count": 25526
+  },
+  {
+   "title": "Technique Leader",
+   "count": 12055
+  },
+  {
+   "title": "Assistant Engineer",
+   "count": 3588
+  },
+  {
+   "title": "Manager",
+   "count": 9
+  }
+ ],
+ "title_pyramid": [
+  {
+   "title": "Senior Engineer",
+   "count": 85939
+  },
+  {
+   "title": "Senior Staff",
+   "count": 82024
+  },
+  {
+   "title": "Engineer",
+   "count": 30983
+  },
+  {
+   "title": "Staff",
+   "count": 25526
+  },
+  {
+   "title": "Technique Leader",
+   "count": 12055
+  },
+  {
+   "title": "Assistant Engineer",
+   "count": 3588
+  },
+  {
+   "title": "Manager",
+   "count": 9
+  }
+ ],
+ "managers": [
+  {
+   "dept_no": "d005",
+   "dept": "Development",
+   "managers": 1,
+   "headcount": 61386,
+   "span": 61386.0
+  },
+  {
+   "dept_no": "d004",
+   "dept": "Production",
+   "managers": 1,
+   "headcount": 53304,
+   "span": 53304.0
+  },
+  {
+   "dept_no": "d007",
+   "dept": "Sales",
+   "managers": 1,
+   "headcount": 37701,
+   "span": 37701.0
+  },
+  {
+   "dept_no": "d009",
+   "dept": "Customer Service",
+   "managers": 1,
+   "headcount": 17569,
+   "span": 17569.0
+  },
+  {
+   "dept_no": "d008",
+   "dept": "Research",
+   "managers": 1,
+   "headcount": 15441,
+   "span": 15441.0
+  },
+  {
+   "dept_no": "d001",
+   "dept": "Marketing",
+   "managers": 1,
+   "headcount": 14842,
+   "span": 14842.0
+  },
+  {
+   "dept_no": "d006",
+   "dept": "Quality Management",
+   "managers": 1,
+   "headcount": 14546,
+   "span": 14546.0
+  },
+  {
+   "dept_no": "d003",
+   "dept": "Human Resources",
+   "managers": 1,
+   "headcount": 12898,
+   "span": 12898.0
+  },
+  {
+   "dept_no": "d002",
+   "dept": "Finance",
+   "managers": 1,
+   "headcount": 12437,
+   "span": 12437.0
+  }
+ ],
+ "dept_gender_heatmap": [
+  {
+   "dept": "Marketing",
+   "gender": "F",
+   "count": 5864
+  },
+  {
+   "dept": "Marketing",
+   "gender": "M",
+   "count": 8978
+  },
+  {
+   "dept": "Finance",
+   "gender": "F",
+   "count": 5014
+  },
+  {
+   "dept": "Finance",
+   "gender": "M",
+   "count": 7423
+  },
+  {
+   "dept": "Human Resources",
+   "gender": "F",
+   "count": 5147
+  },
+  {
+   "dept": "Human Resources",
+   "gender": "M",
+   "count": 7751
+  },
+  {
+   "dept": "Production",
+   "gender": "F",
+   "count": 21393
+  },
+  {
+   "dept": "Production",
+   "gender": "M",
+   "count": 31911
+  },
+  {
+   "dept": "Development",
+   "gender": "F",
+   "count": 24533
+  },
+  {
+   "dept": "Development",
+   "gender": "M",
+   "count": 36853
+  },
+  {
+   "dept": "Quality Management",
+   "gender": "F",
+   "count": 5872
+  },
+  {
+   "dept": "Quality Management",
+   "gender": "M",
+   "count": 8674
+  },
+  {
+   "dept": "Sales",
+   "gender": "F",
+   "count": 14999
+  },
+  {
+   "dept": "Sales",
+   "gender": "M",
+   "count": 22702
+  },
+  {
+   "dept": "Research",
+   "gender": "F",
+   "count": 6181
+  },
+  {
+   "dept": "Research",
+   "gender": "M",
+   "count": 9260
+  },
+  {
+   "dept": "Customer Service",
+   "gender": "F",
+   "count": 7007
+  },
+  {
+   "dept": "Customer Service",
+   "gender": "M",
+   "count": 10562
+  }
+ ],
+ "hires_heatmap": [
+  {
+   "dept": "Marketing",
+   "year": 1985,
+   "hires": 1614
+  },
+  {
+   "dept": "Marketing",
+   "year": 1986,
+   "hires": 1542
+  },
+  {
+   "dept": "Marketing",
+   "year": 1987,
+   "hires": 1471
+  },
+  {
+   "dept": "Marketing",
+   "year": 1988,
+   "hires": 1401
+  },
+  {
+   "dept": "Marketing",
+   "year": 1989,
+   "hires": 1286
+  },
+  {
+   "dept": "Marketing",
+   "year": 1990,
+   "hires": 1098
+  },
+  {
+   "dept": "Marketing",
+   "year": 1991,
+   "hires": 1032
+  },
+  {
+   "dept": "Marketing",
+   "year": 1992,
+   "hires": 905
+  },
+  {
+   "dept": "Marketing",
+   "year": 1993,
+   "hires": 815
+  },
+  {
+   "dept": "Marketing",
+   "year": 1994,
+   "hires": 706
+  },
+  {
+   "dept": "Marketing",
+   "year": 1995,
+   "hires": 515
+  },
+  {
+   "dept": "Marketing",
+   "year": 1996,
+   "hires": 384
+  },
+  {
+   "dept": "Marketing",
+   "year": 1997,
+   "hires": 302
+  },
+  {
+   "dept": "Marketing",
+   "year": 1998,
+   "hires": 209
+  },
+  {
+   "dept": "Marketing",
+   "year": 1999,
+   "hires": 81
+  },
+  {
+   "dept": "Marketing",
+   "year": 2000,
+   "hires": 0
+  },
+  {
+   "dept": "Marketing",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Marketing",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Finance",
+   "year": 1985,
+   "hires": 1536
+  },
+  {
+   "dept": "Finance",
+   "year": 1986,
+   "hires": 1616
+  },
+  {
+   "dept": "Finance",
+   "year": 1987,
+   "hires": 1485
+  },
+  {
+   "dept": "Finance",
+   "year": 1988,
+   "hires": 1386
+  },
+  {
+   "dept": "Finance",
+   "year": 1989,
+   "hires": 1256
+  },
+  {
+   "dept": "Finance",
+   "year": 1990,
+   "hires": 1084
+  },
+  {
+   "dept": "Finance",
+   "year": 1991,
+   "hires": 1000
+  },
+  {
+   "dept": "Finance",
+   "year": 1992,
+   "hires": 896
+  },
+  {
+   "dept": "Finance",
+   "year": 1993,
+   "hires": 790
+  },
+  {
+   "dept": "Finance",
+   "year": 1994,
+   "hires": 641
+  },
+  {
+   "dept": "Finance",
+   "year": 1995,
+   "hires": 545
+  },
+  {
+   "dept": "Finance",
+   "year": 1996,
+   "hires": 407
+  },
+  {
+   "dept": "Finance",
+   "year": 1997,
+   "hires": 269
+  },
+  {
+   "dept": "Finance",
+   "year": 1998,
+   "hires": 186
+  },
+  {
+   "dept": "Finance",
+   "year": 1999,
+   "hires": 66
+  },
+  {
+   "dept": "Finance",
+   "year": 2000,
+   "hires": 1
+  },
+  {
+   "dept": "Finance",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Finance",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1985,
+   "hires": 1559
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1986,
+   "hires": 1619
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1987,
+   "hires": 1477
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1988,
+   "hires": 1394
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1989,
+   "hires": 1283
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1990,
+   "hires": 1167
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1991,
+   "hires": 1094
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1992,
+   "hires": 904
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1993,
+   "hires": 801
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1994,
+   "hires": 714
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1995,
+   "hires": 543
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1996,
+   "hires": 446
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1997,
+   "hires": 278
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1998,
+   "hires": 186
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1999,
+   "hires": 65
+  },
+  {
+   "dept": "Human Resources",
+   "year": 2000,
+   "hires": 3
+  },
+  {
+   "dept": "Human Resources",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Human Resources",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Production",
+   "year": 1985,
+   "hires": 6397
+  },
+  {
+   "dept": "Production",
+   "year": 1986,
+   "hires": 6405
+  },
+  {
+   "dept": "Production",
+   "year": 1987,
+   "hires": 5826
+  },
+  {
+   "dept": "Production",
+   "year": 1988,
+   "hires": 5570
+  },
+  {
+   "dept": "Production",
+   "year": 1989,
+   "hires": 4869
+  },
+  {
+   "dept": "Production",
+   "year": 1990,
+   "hires": 4577
+  },
+  {
+   "dept": "Production",
+   "year": 1991,
+   "hires": 3983
+  },
+  {
+   "dept": "Production",
+   "year": 1992,
+   "hires": 3549
+  },
+  {
+   "dept": "Production",
+   "year": 1993,
+   "hires": 3179
+  },
+  {
+   "dept": "Production",
+   "year": 1994,
+   "hires": 2579
+  },
+  {
+   "dept": "Production",
+   "year": 1995,
+   "hires": 2147
+  },
+  {
+   "dept": "Production",
+   "year": 1996,
+   "hires": 1723
+  },
+  {
+   "dept": "Production",
+   "year": 1997,
+   "hires": 1184
+  },
+  {
+   "dept": "Production",
+   "year": 1998,
+   "hires": 718
+  },
+  {
+   "dept": "Production",
+   "year": 1999,
+   "hires": 253
+  },
+  {
+   "dept": "Production",
+   "year": 2000,
+   "hires": 2
+  },
+  {
+   "dept": "Production",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Production",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Development",
+   "year": 1985,
+   "hires": 7845
+  },
+  {
+   "dept": "Development",
+   "year": 1986,
+   "hires": 7908
+  },
+  {
+   "dept": "Development",
+   "year": 1987,
+   "hires": 7394
+  },
+  {
+   "dept": "Development",
+   "year": 1988,
+   "hires": 6914
+  },
+  {
+   "dept": "Development",
+   "year": 1989,
+   "hires": 6335
+  },
+  {
+   "dept": "Development",
+   "year": 1990,
+   "hires": 5581
+  },
+  {
+   "dept": "Development",
+   "year": 1991,
+   "hires": 4968
+  },
+  {
+   "dept": "Development",
+   "year": 1992,
+   "hires": 4581
+  },
+  {
+   "dept": "Development",
+   "year": 1993,
+   "hires": 3961
+  },
+  {
+   "dept": "Development",
+   "year": 1994,
+   "hires": 3276
+  },
+  {
+   "dept": "Development",
+   "year": 1995,
+   "hires": 2730
+  },
+  {
+   "dept": "Development",
+   "year": 1996,
+   "hires": 2097
+  },
+  {
+   "dept": "Development",
+   "year": 1997,
+   "hires": 1471
+  },
+  {
+   "dept": "Development",
+   "year": 1998,
+   "hires": 900
+  },
+  {
+   "dept": "Development",
+   "year": 1999,
+   "hires": 325
+  },
+  {
+   "dept": "Development",
+   "year": 2000,
+   "hires": 2
+  },
+  {
+   "dept": "Development",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Development",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1985,
+   "hires": 1564
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1986,
+   "hires": 1572
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1987,
+   "hires": 1530
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1988,
+   "hires": 1383
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1989,
+   "hires": 1268
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1990,
+   "hires": 1104
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1991,
+   "hires": 976
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1992,
+   "hires": 887
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1993,
+   "hires": 801
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1994,
+   "hires": 676
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1995,
+   "hires": 537
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1996,
+   "hires": 485
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1997,
+   "hires": 285
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1998,
+   "hires": 174
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1999,
+   "hires": 74
+  },
+  {
+   "dept": "Quality Management",
+   "year": 2000,
+   "hires": 0
+  },
+  {
+   "dept": "Quality Management",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Quality Management",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Sales",
+   "year": 1985,
+   "hires": 4678
+  },
+  {
+   "dept": "Sales",
+   "year": 1986,
+   "hires": 4894
+  },
+  {
+   "dept": "Sales",
+   "year": 1987,
+   "hires": 4519
+  },
+  {
+   "dept": "Sales",
+   "year": 1988,
+   "hires": 4199
+  },
+  {
+   "dept": "Sales",
+   "year": 1989,
+   "hires": 3946
+  },
+  {
+   "dept": "Sales",
+   "year": 1990,
+   "hires": 3556
+  },
+  {
+   "dept": "Sales",
+   "year": 1991,
+   "hires": 3002
+  },
+  {
+   "dept": "Sales",
+   "year": 1992,
+   "hires": 2787
+  },
+  {
+   "dept": "Sales",
+   "year": 1993,
+   "hires": 2443
+  },
+  {
+   "dept": "Sales",
+   "year": 1994,
+   "hires": 1992
+  },
+  {
+   "dept": "Sales",
+   "year": 1995,
+   "hires": 1658
+  },
+  {
+   "dept": "Sales",
+   "year": 1996,
+   "hires": 1272
+  },
+  {
+   "dept": "Sales",
+   "year": 1997,
+   "hires": 897
+  },
+  {
+   "dept": "Sales",
+   "year": 1998,
+   "hires": 559
+  },
+  {
+   "dept": "Sales",
+   "year": 1999,
+   "hires": 200
+  },
+  {
+   "dept": "Sales",
+   "year": 2000,
+   "hires": 1
+  },
+  {
+   "dept": "Sales",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Sales",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Research",
+   "year": 1985,
+   "hires": 1578
+  },
+  {
+   "dept": "Research",
+   "year": 1986,
+   "hires": 1636
+  },
+  {
+   "dept": "Research",
+   "year": 1987,
+   "hires": 1495
+  },
+  {
+   "dept": "Research",
+   "year": 1988,
+   "hires": 1451
+  },
+  {
+   "dept": "Research",
+   "year": 1989,
+   "hires": 1253
+  },
+  {
+   "dept": "Research",
+   "year": 1990,
+   "hires": 1132
+  },
+  {
+   "dept": "Research",
+   "year": 1991,
+   "hires": 995
+  },
+  {
+   "dept": "Research",
+   "year": 1992,
+   "hires": 918
+  },
+  {
+   "dept": "Research",
+   "year": 1993,
+   "hires": 792
+  },
+  {
+   "dept": "Research",
+   "year": 1994,
+   "hires": 649
+  },
+  {
+   "dept": "Research",
+   "year": 1995,
+   "hires": 528
+  },
+  {
+   "dept": "Research",
+   "year": 1996,
+   "hires": 431
+  },
+  {
+   "dept": "Research",
+   "year": 1997,
+   "hires": 303
+  },
+  {
+   "dept": "Research",
+   "year": 1998,
+   "hires": 201
+  },
+  {
+   "dept": "Research",
+   "year": 1999,
+   "hires": 66
+  },
+  {
+   "dept": "Research",
+   "year": 2000,
+   "hires": 0
+  },
+  {
+   "dept": "Research",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Research",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1985,
+   "hires": 1520
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1986,
+   "hires": 1648
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1987,
+   "hires": 1487
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1988,
+   "hires": 1445
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1989,
+   "hires": 1325
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1990,
+   "hires": 1138
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1991,
+   "hires": 1067
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1992,
+   "hires": 869
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1993,
+   "hires": 795
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1994,
+   "hires": 654
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1995,
+   "hires": 540
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1996,
+   "hires": 416
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1997,
+   "hires": 303
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1998,
+   "hires": 189
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1999,
+   "hires": 74
+  },
+  {
+   "dept": "Customer Service",
+   "year": 2000,
+   "hires": 0
+  },
+  {
+   "dept": "Customer Service",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Customer Service",
+   "year": 2002,
+   "hires": 0
+  }
+ ],
+ "avg_salary_by_title": [
+  {
+   "title": "Senior Engineer",
+   "avg_salary": 70823,
+   "headcount": 85939
+  },
+  {
+   "title": "Senior Staff",
+   "avg_salary": 80706,
+   "headcount": 82024
+  },
+  {
+   "title": "Engineer",
+   "avg_salary": 59603,
+   "headcount": 30983
+  },
+  {
+   "title": "Staff",
+   "avg_salary": 67331,
+   "headcount": 25526
+  },
+  {
+   "title": "Technique Leader",
+   "avg_salary": 67507,
+   "headcount": 12055
+  },
+  {
+   "title": "Assistant Engineer",
+   "avg_salary": 57318,
+   "headcount": 3588
+  },
+  {
+   "title": "Manager",
+   "avg_salary": 77724,
+   "headcount": 9
+  }
+ ],
+ "salary_by_tenure": [
+  {
+   "band": "<1 yr",
+   "avg_salary": null,
+   "headcount": 0
+  },
+  {
+   "band": "1–2 yrs",
+   "avg_salary": 58190,
+   "headcount": 1207
+  },
+  {
+   "band": "3–4 yrs",
+   "avg_salary": 60362,
+   "headcount": 8620
+  },
+  {
+   "band": "5–9 yrs",
+   "avg_salary": 65918,
+   "headcount": 59914
+  },
+  {
+   "band": "10–14 yrs",
+   "avg_salary": 73181,
+   "headcount": 113185
+  },
+  {
+   "band": "15+ yrs",
+   "avg_salary": 78130,
+   "headcount": 57198
+  }
+ ],
+ "salary_slope_dept": [
+  {
+   "dept_no": "d001",
+   "dept": "Marketing",
+   "y1990": 65626,
+   "y2001": 78731
+  },
+  {
+   "dept_no": "d002",
+   "dept": "Finance",
+   "y1990": 65266,
+   "y2001": 77365
+  },
+  {
+   "dept_no": "d003",
+   "dept": "Human Resources",
+   "y1990": 48863,
+   "y2001": 62496
+  },
+  {
+   "dept_no": "d004",
+   "dept": "Production",
+   "y1990": 53728,
+   "y2001": 66536
+  },
+  {
+   "dept_no": "d005",
+   "dept": "Development",
+   "y1990": 53574,
+   "y2001": 66315
+  },
+  {
+   "dept_no": "d006",
+   "dept": "Quality Management",
+   "y1990": 50886,
+   "y2001": 64141
+  },
+  {
+   "dept_no": "d007",
+   "dept": "Sales",
+   "y1990": 74929,
+   "y2001": 87511
+  },
+  {
+   "dept_no": "d008",
+   "dept": "Research",
+   "y1990": 53772,
+   "y2001": 66668
+  },
+  {
+   "dept_no": "d009",
+   "dept": "Customer Service",
+   "y1990": 49628,
+   "y2001": 65602
+  }
+ ],
+ "dept_flows": [
+  {
+   "from": "Development",
+   "to": "Production",
+   "moves": 4407
+  },
+  {
+   "from": "Development",
+   "to": "Research",
+   "moves": 4328
+  },
+  {
+   "from": "Production",
+   "to": "Quality Management",
+   "moves": 3419
+  },
+  {
+   "from": "Production",
+   "to": "Customer Service",
+   "moves": 3385
+  },
+  {
+   "from": "Sales",
+   "to": "Marketing",
+   "moves": 2738
+  },
+  {
+   "from": "Sales",
+   "to": "Customer Service",
+   "moves": 2581
+  },
+  {
+   "from": "Research",
+   "to": "Production",
+   "moves": 942
+  },
+  {
+   "from": "Quality Management",
+   "to": "Production",
+   "moves": 937
+  },
+  {
+   "from": "Marketing",
+   "to": "Sales",
+   "moves": 912
+  },
+  {
+   "from": "Finance",
+   "to": "Human Resources",
+   "moves": 904
+  },
+  {
+   "from": "Research",
+   "to": "Development",
+   "moves": 897
+  },
+  {
+   "from": "Customer Service",
+   "to": "Production",
+   "moves": 892
+  }
+ ],
+ "waffle": [
+  {
+   "dept": "Development",
+   "cells": 26
+  },
+  {
+   "dept": "Production",
+   "cells": 22
+  },
+  {
+   "dept": "Sales",
+   "cells": 16
+  },
+  {
+   "dept": "Customer Service",
+   "cells": 7
+  },
+  {
+   "dept": "Research",
+   "cells": 7
+  },
+  {
+   "dept": "Marketing",
+   "cells": 6
+  },
+  {
+   "dept": "Quality Management",
+   "cells": 6
+  },
+  {
+   "dept": "Human Resources",
+   "cells": 5
+  },
+  {
+   "dept": "Finance",
+   "cells": 5
+  }
+ ],
+ "gauge": {
+  "current": 240124,
+  "peak": 266209,
+  "peak_year": 1997
+ },
+ "age_by_dept": [
+  {
+   "dept": "Marketing",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Marketing",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Marketing",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Marketing",
+   "band": "35–39",
+   "count": 3533
+  },
+  {
+   "dept": "Marketing",
+   "band": "40–44",
+   "count": 5758
+  },
+  {
+   "dept": "Marketing",
+   "band": "45–49",
+   "count": 5551
+  },
+  {
+   "dept": "Marketing",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Marketing",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Marketing",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Finance",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Finance",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Finance",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Finance",
+   "band": "35–39",
+   "count": 2960
+  },
+  {
+   "dept": "Finance",
+   "band": "40–44",
+   "count": 4763
+  },
+  {
+   "dept": "Finance",
+   "band": "45–49",
+   "count": 4714
+  },
+  {
+   "dept": "Finance",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Finance",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Finance",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Human Resources",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Human Resources",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Human Resources",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Human Resources",
+   "band": "35–39",
+   "count": 3043
+  },
+  {
+   "dept": "Human Resources",
+   "band": "40–44",
+   "count": 4980
+  },
+  {
+   "dept": "Human Resources",
+   "band": "45–49",
+   "count": 4875
+  },
+  {
+   "dept": "Human Resources",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Human Resources",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Human Resources",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Production",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Production",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Production",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Production",
+   "band": "35–39",
+   "count": 12500
+  },
+  {
+   "dept": "Production",
+   "band": "40–44",
+   "count": 20553
+  },
+  {
+   "dept": "Production",
+   "band": "45–49",
+   "count": 20251
+  },
+  {
+   "dept": "Production",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Production",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Production",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Development",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Development",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Development",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Development",
+   "band": "35–39",
+   "count": 14446
+  },
+  {
+   "dept": "Development",
+   "band": "40–44",
+   "count": 23764
+  },
+  {
+   "dept": "Development",
+   "band": "45–49",
+   "count": 23176
+  },
+  {
+   "dept": "Development",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Development",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Development",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Quality Management",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Quality Management",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Quality Management",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Quality Management",
+   "band": "35–39",
+   "count": 3404
+  },
+  {
+   "dept": "Quality Management",
+   "band": "40–44",
+   "count": 5593
+  },
+  {
+   "dept": "Quality Management",
+   "band": "45–49",
+   "count": 5549
+  },
+  {
+   "dept": "Quality Management",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Quality Management",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Quality Management",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Sales",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Sales",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Sales",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Sales",
+   "band": "35–39",
+   "count": 8925
+  },
+  {
+   "dept": "Sales",
+   "band": "40–44",
+   "count": 14523
+  },
+  {
+   "dept": "Sales",
+   "band": "45–49",
+   "count": 14253
+  },
+  {
+   "dept": "Sales",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Sales",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Sales",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Research",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Research",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Research",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Research",
+   "band": "35–39",
+   "count": 3737
+  },
+  {
+   "dept": "Research",
+   "band": "40–44",
+   "count": 5825
+  },
+  {
+   "dept": "Research",
+   "band": "45–49",
+   "count": 5879
+  },
+  {
+   "dept": "Research",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Research",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Research",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Customer Service",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Customer Service",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Customer Service",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Customer Service",
+   "band": "35–39",
+   "count": 4261
+  },
+  {
+   "dept": "Customer Service",
+   "band": "40–44",
+   "count": 6617
+  },
+  {
+   "dept": "Customer Service",
+   "band": "45–49",
+   "count": 6691
+  },
+  {
+   "dept": "Customer Service",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Customer Service",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Customer Service",
+   "band": "60+",
+   "count": 0
+  }
+ ],
+ "panelStats": {
+  "q01": "Peak 266,209 in 1997 · 35,227 in 1985 · 240,124 today",
+  "q02": "300,024 hired 1985–2002 · 59,900 left · net +204,897",
+  "q03": "Largest: Development (61,386) · smallest: Finance (12,437)",
+  "q04": "40.0% women · 60.0% men · 240,124 current employees",
+  "q05": "Most common band: 40–44 · as of 1 Jan 2002",
+  "q06": "Most common tenure: 10–14 yrs · as of 1 Jan 2002",
+  "q07": "Most common band: 60–70k · current salaries only",
+  "q08": "Highest: Sales (88,853) · lowest: Human Resources (63,922)",
+  "q09": "53,182 (1985) → 72,684 (2002) · +36.7%",
+  "q10": "Women 71,964 vs men 72,045 · gap 0.1% · current salaries only",
+  "q11": "7 titles · most common: Senior Engineer (85,939)",
+  "q12": "7 levels · Senior Engineer at the top",
+  "q13": "9 current managers · widest span: Development (61386.0)",
+  "q14": "Share of women by department — see the heatmap",
+  "q15": "Hires by first department and hire year, 1985–2002",
+  "q16": "Highest: Senior Engineer (70,823)",
+  "q17": "Each bubble is a tenure band — size is headcount",
+  "q18": "Average salary set in 1990 vs 2001, by department at the time",
+  "q19": "One cell = 1% of 240,124 current employees",
+  "q20": "240,124 today vs peak 266,209 in 1997",
+  "q21": "Age bands within each department, as of 1 Jan 2002"
+ }
+}
