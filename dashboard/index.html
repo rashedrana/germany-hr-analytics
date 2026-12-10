@@ -1,0 +1,3159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Analytics Dashboard: German Industrial HR Cockpit, 1985-2002</title>
+<meta name="description" content="Interactive HR analytics dashboard for a German industrial company, 1985-2002: headcount, hires and leavers, departments, gender mix, tenure, salaries and pay. Data: MySQL employees sample database (Siemens Corporate Research).">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2733; --muted:#68727e; --border:#e3e7ec;
+  --accent:#1d4ed8; --accent2:#0e7490; --good:#059669; --bad:#dc2626;
+  --shadow:0 6px 22px rgba(20,40,70,.08); --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 46px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:25px;line-height:1.2}
+h1 .thin{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--card);padding:7px 12px;border-radius:999px;color:var(--ink);text-decoration:none}
+.links a:hover{border-color:var(--accent);color:var(--accent)}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.panel h3{font-size:13px;letter-spacing:1.1px;color:var(--muted);margin-bottom:10px;text-transform:uppercase}
+.panel h3 .qnum{color:var(--accent)}
+.controls{display:grid;grid-template-columns:1.3fr .7fr 1fr;gap:18px}
+.btnrow{display:flex;gap:7px;flex-wrap:wrap}
+.cbtn{border:1px solid var(--border);background:var(--card);color:var(--ink);font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+.cbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}
+.yearbig{font-size:30px;font-weight:800;color:var(--accent);line-height:1}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.kpi .v{font-size:23px;font-weight:800}
+.kpi .u{font-size:12px;color:var(--muted);font-weight:600}
+.kpi .l{font-size:11.5px;color:var(--muted);margin-top:2px}
+.kpi .d{font-size:11.5px;font-weight:700;margin-top:6px}
+.d.up{color:var(--good)} .d.dn{color:var(--bad)} .d.flat{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+.grid2b{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chartbox{position:relative;height:300px}
+.chartbox.sm{height:262px}
+.chartbox.tall{height:340px}
+.statline{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.55}
+.statline b{color:var(--ink)}
+.scope{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px}
+.note{font-size:11.5px;color:var(--muted);margin-top:8px}
+.srcgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;font-size:13px}
+.srcgrid .k{font-size:11px;letter-spacing:1.1px;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+/* treemap */
+.tm{display:flex;flex-wrap:wrap;gap:4px;height:262px}
+.tm div{border-radius:8px;color:#fff;font-weight:700;display:flex;flex-direction:column;justify-content:center;padding:10px;min-width:120px}
+.tm .t{font-size:13px}
+.tm .n{font-size:12px;opacity:.92;font-weight:600}
+/* funnel */
+.fun{display:flex;flex-direction:column;gap:6px;align-items:center;padding-top:6px}
+.fun .row{height:34px;border-radius:8px;color:#fff;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;min-width:120px;white-space:nowrap;padding:0 10px}
+/* heatmap */
+.hm{border-collapse:separate;border-spacing:3px;width:100%}
+.hm th{font-size:11px;color:var(--muted);font-weight:600;text-align:center;padding:2px}
+.hm th.cn{text-align:left;font-size:12px;color:var(--ink)}
+.hm td{border-radius:6px;text-align:center;font-size:11.5px;font-weight:700;padding:6px 2px;color:#17352a}
+.hm tr.hl td,.hm tr.hl th{outline:2px solid var(--accent);outline-offset:-1px}
+.hm td.hlcol{outline:2px solid var(--accent);outline-offset:-1px}
+/* waffle */
+.wf{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:340px}
+.wf i{aspect-ratio:1;border-radius:3px;display:block}
+.wflegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:10px}
+.wflegend b{color:var(--ink)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* small multiples */
+.smgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.smcard{border:1px solid var(--border);border-radius:10px;padding:10px}
+.smcard.hl{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.smcard h4{font-size:12.5px;margin-bottom:8px}
+.smbar{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:4px}
+.smbar .lb{width:52px;color:var(--muted);flex:0 0 52px}
+.smbar .tr{flex:1;height:12px;background:#eef1f4;border-radius:4px;overflow:hidden}
+.smbar .fl{height:100%;border-radius:4px}
+.smbar .vl{width:44px;text-align:right;font-weight:700}
+/* moves list */
+.mv{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;font-size:12.5px}
+.mv .r{display:flex;align-items:center;gap:8px}
+.mv .f{flex:1}
+.mv .bar{height:10px;border-radius:5px;background:var(--accent2)}
+.mv .n{font-weight:700;width:52px;text-align:right}
+footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:18px}
+footer a{color:var(--accent)}
+@media (max-width:980px){ .srcgrid{grid-template-columns:repeat(2,1fr)} .kpis{grid-template-columns:repeat(3,1fr)} .controls,.grid2,.grid2b{grid-template-columns:1fr} .smgrid{grid-template-columns:repeat(2,1fr)} .mv{grid-template-columns:1fr} }
+@media (max-width:560px){ .kpis{grid-template-columns:repeat(2,1fr)} .smgrid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>HR Analytics <span class="thin">Dashboard</span></h1>
+      <div class="sub">A German industrial company's HR cockpit, 1985-2002 &middot; 300,024 employees &middot; 9 departments &middot; Data: MySQL employees sample database</div>
+    </div>
+    <div class="links">
+      <a href="model.html">Data Model</a>
+      <a href="https://github.com/rashedrana/germany-hr-analytics" target="_blank" rel="noopener">GitHub Project</a>
+      <a href="https://rashedrana.github.io" target="_blank" rel="noopener">Portfolio</a>
+    </div>
+  </header>
+
+  <!-- ============ SLICERS ============ -->
+  <div class="panel">
+    <div class="controls">
+      <div>
+        <h3>Department</h3>
+        <div class="btnrow" id="deptBtns"></div>
+      </div>
+      <div>
+        <h3>Gender</h3>
+        <div class="btnrow" id="genderBtns">
+          <button class="cbtn on" data-g="ALL">All</button>
+          <button class="cbtn" data-g="F">Women</button>
+          <button class="cbtn" data-g="M">Men</button>
+        </div>
+      </div>
+      <div>
+        <h3>Focus year</h3>
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="yearbig" id="yearBig">2002</div>
+          <div style="flex:1">
+            <input type="range" id="yearSlider" min="1985" max="2002" step="1" value="2002">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>1985</span><span>2002</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ KPI CARDS ============ -->
+  <div class="kpis" id="kpis"></div>
+
+  <!-- ============ Q01 + Q02 ============ -->
+  <div class="grid2">
+    <div class="panel">
+      <h3><span class="qnum">Q01</span> &middot; Headcount over time &middot; line</h3>
+      <div class="chartbox"><canvas id="c01"></canvas></div>
+      <div class="statline" id="s01"></div>
+    </div>
+    <div class="panel">
+      <h3><span class="qnum">Q02</span> &middot; Hires vs leavers &middot; waterfall</h3>
+      <div class="chartbox"><canvas id="c02"></canvas></div>
+      <div class="statline" id="s02"></div>
+    </div>
+  </div>
+
+  <!-- ============ Q03 + Q04 ============ -->
+  <div class="grid2">
+    <div class="panel">
+      <h3><span class="qnum">Q03</span> &middot; Largest department today &middot; bar</h3>
+      <div class="chartbox"><canvas id="c03"></canvas></div>
+      <div class="statline" id="s03"></div>
+    </div>
+    <div class="panel">
+      <h3><span class="qnum">Q04</span> &middot; Gender mix &middot; donut</h3>
+      <div class="scope" id="q04scope">All departments</div>
+      <div class="chartbox"><canvas id="c04"></canvas></div>
+      <div class="statline" id="s04"></div>
+    </div>
+  </div>
+
+  <!-- ============ Q05 + Q06 ============ -->
+  <div class="grid2b">
+    <div class="panel">
+      <h3><span class="qnum">Q05</span> &middot; How old is the workforce? &middot; bar</h3>
+      <div class="chartbox sm"><canvas id="c05"></canvas></div>
+      <div class="statline" id="s05"></div>
+      <div class="note">Age as of 1 Jan 2002. The sample data hires almost everyone aged 35-49 at the reference date, so the outer bands are empty; that is a property of the dataset, not a filter.</div>
+    </div>
+    <div class="panel">
+      <h3><span class="qnum">Q06</span> &middot; How long do people stay? (tenure) &middot; bar</h3>
+      <div class="chartbox sm"><canvas id="c06"></canvas></div>
+      <div class="statline" id="s06"></div>
+    </div>
+  </div>
+
+  <!-- ============ Q07 + Q08 ============ -->
+  <div class="grid2b">
+    <div class="panel">
+      <h3><span class="qnum">Q07</span> &middot; Current salary distribution &middot; bar</h3>
+      <div class="chartbox sm"><canvas id="c07"></canvas></div>
+      <div class="statline" id="s07"></div>
+    </div>
+    <div class="panel">
+      <h3><span class="qnum">Q08</span> &middot; Which department pays best? &middot; bar</h3>
+      <div class="chartbox sm"><canvas id="c08"></canvas></div>
+      <div class="statline" id="s08"></div>
+    </div>
+  </div>
+
+  <!-- ============ Q09 + Q10 ============ -->
+  <div class="grid2">
+    <div class="panel">
+      <h3><span class="qnum">Q09</span> &middot; Average salary growth since 1985 &middot; line</h3>
+      <div class="chartbox"><canvas id="c09"></canvas></div>
+      <div class="statline" id="s09"></div>
+      <div class="note">Salary figures are in the dataset's own units (US dollars in the original MySQL sample data) and are shown as-is.</div>
+    </div>
+    <div class="panel">
+      <h3><span class="qnum">Q10</span> &middot; Is there a gender pay gap? &middot; bar</h3>
+      <div class="chartbox"><canvas id="c10"></canvas></div>
+      <div class="statline" id="s10"></div>
+      <div class="note">Average of current salaries only, as of 1 Jan 2002.</div>
+    </div>
+  </div>
+
+  <!-- ============ Q11 + Q12 ============ -->
+  <div class="grid2b">
+    <div class="panel">
+      <h3><span class="qnum">Q11</span> &middot; Most common titles today &middot; treemap</h3>
+      <div class="tm" id="tm11"></div>
+      <div class="statline" id="s11"></div>
+    </div>
+    <div class="panel">
+      <h3><span class="qnum">Q12</span> &middot; The title pyramid &middot; funnel</h3>
+      <div class="fun" id="fun12" style="height:262px"></div>
+      <div class="statline" id="s12"></div>
+    </div>
+  </div>
+
+  <!-- ============ Q13 + Q14 ============ -->
+  <div class="grid2">
+    <div class="panel">
+      <h3><span class="qnum">Q13</span> &middot; Managers per department &middot; bar</h3>
+      <div class="chartbox"><canvas id="c13"></canvas></div>
+      <div class="statline" id="s13"></div>
+      <div class="note">Each department has exactly one current manager in the sample data, so the span of control equals the department's headcount. The 24 manager rows in the source cover all manager appointments since 1985.</div>
+    </div>
+    <div class="panel">
+      <h3><span class="qnum">Q14</span> &middot; Gender mix by department &middot; heatmap</h3>
+      <div id="hm14"></div>
+      <div class="statline" id="s14"></div>
+      <div class="note">Cell colour: share of women in that department. Darker = higher share.</div>
+    </div>
+  </div>
+
+  <!-- ============ Q15 ============ -->
+  <div class="panel">
+    <h3><span class="qnum">Q15</span> &middot; When was each department's workforce hired? &middot; heatmap</h3>
+    <div id="hm15"></div>
+    <div class="statline" id="s15"></div>
+    <div class="note">Hires by first department and hire year. Hiring stops after 1999 in the sample data: only 13 hires in 2000, none in 2001-2002.</div>
+  </div>
+
+  <!-- ============ Q16 + Q17 ============ -->
+  <div class="grid2">
+    <div class="panel">
+      <h3><span class="qnum">Q16</span> &middot; What does each title pay? &middot; bar</h3>
+      <div class="chartbox"><canvas id="c16"></canvas></div>
+      <div class="statline" id="s16"></div>
+    </div>
+    <div class="panel">
+      <h3><span class="qnum">Q17</span> &middot; Does pay rise with tenure? &middot; bubble</h3>
+      <div class="chartbox"><canvas id="c17"></canvas></div>
+      <div class="statline" id="s17"></div>
+      <div class="note">Each bubble is a tenure band; bubble size is headcount. No current employee has under 1 year of tenure in the sample data.</div>
+    </div>
+  </div>
+
+  <!-- ============ Q18 + Q19 ============ -->
+  <div class="grid2b">
+    <div class="panel">
+      <h3><span class="qnum">Q18</span> &middot; Department pay growth, 1990 vs 2001 &middot; slope</h3>
+      <div id="slope18"></div>
+      <div class="statline" id="s18"></div>
+    </div>
+    <div class="panel">
+      <h3><span class="qnum">Q19</span> &middot; Workforce composition at a glance &middot; waffle</h3>
+      <div class="wf" id="wf19"></div>
+      <div class="wflegend" id="wfl19"></div>
+      <div class="statline" id="s19"></div>
+    </div>
+  </div>
+
+  <!-- ============ Q20 + bonus moves ============ -->
+  <div class="grid2b">
+    <div class="panel">
+      <h3><span class="qnum">Q20</span> &middot; Headcount today vs the all-time peak &middot; gauge</h3>
+      <div class="chartbox sm"><canvas id="c20"></canvas></div>
+      <div class="statline" id="s20"></div>
+    </div>
+    <div class="panel">
+      <h3>Extra &middot; Where do people move? &middot; flows</h3>
+      <div class="mv" id="mvExtra"></div>
+      <div class="statline">Top 12 department-to-department moves in the sample data (331,603 department assignments). Development feeds Production and Research; Sales feeds Marketing and Customer Service.</div>
+    </div>
+  </div>
+
+  <!-- ============ Q21 ============ -->
+  <div class="panel">
+    <h3><span class="qnum">Q21</span> &middot; Age structure by department &middot; small multiples</h3>
+    <div class="smgrid" id="sm21"></div>
+    <div class="statline" id="s21"></div>
+  </div>
+
+  <!-- ============ DATA SOURCE ============ -->
+  <div class="panel">
+    <h3>Data source</h3>
+    <div class="srcgrid">
+      <div><div class="k">Dataset</div>MySQL "employees" sample database (<a href="https://github.com/datacharmer/test_db" target="_blank" rel="noopener">datacharmer/test_db</a>), created by Fusheng Wang and Carlo Zaniolo at Siemens Corporate Research; schema by Giuseppe Maxia; relational export by Patrick Crews.</div>
+      <div><div class="k">Coverage</div>300,024 employees hired 1985-2002, 9 departments, 2,844,047 salary records. Reference date 1 Jan 2002; "current" means a department, title or salary row open at that date.</div>
+      <div><div class="k">Verified rows</div>employees 300,024 &middot; departments 9 &middot; dept_emp 331,603 &middot; titles 443,308 &middot; salaries 2,844,047 &middot; <b>total 3,919,015</b>. Every total on this page reconciles to these counts.</div>
+      <div><div class="k">Honesty note</div>This is the standard published SAMPLE dataset (generated test data), <b>not</b> a real company's real employee records. The dashboard is a German industrial company's HR cockpit built on this data. Salary figures are in the dataset's own units.</div>
+    </div>
+  </div>
+
+  <footer>
+    Built by <a href="https://rashedrana.github.io" target="_blank" rel="noopener">Rashed Rana</a> &middot;
+    Dashboard: Chart.js, data embedded from <a href="data.json" target="_blank" rel="noopener">data.json</a> &middot;
+    Source &amp; Power BI package: <a href="https://github.com/rashedrana/germany-hr-analytics" target="_blank" rel="noopener">github.com/rashedrana/germany-hr-analytics</a> &middot;
+    Data: MySQL employees sample database (datacharmer/test_db)
+  </footer>
+
+</div>
+<script>
+const DATA = {
+ "meta": {
+  "project": "HR Analytics: Germany",
+  "dataset": "MySQL employees sample database (datacharmer/test_db)",
+  "dataset_credit": "Created by Fusheng Wang and Carlo Zaniolo at Siemens Corporate Research; schema by Giuseppe Maxia; relational export by Patrick Crews.",
+  "honesty_note": "Published SAMPLE data (generated test data), NOT a real company's real employee records. The dashboard is a German industrial company's HR cockpit built on this data.",
+  "currency": "Salary figures are in the dataset's own units (US dollars in the original MySQL sample data) and are shown as-is.",
+  "reference_date": "2002-01-01",
+  "current_definition": "dept_emp to_date = 9999-01-01",
+  "verified_counts": {
+   "employees": 300024,
+   "departments": 9,
+   "dept_emp": 331603,
+   "dept_manager": 24,
+   "titles": 443308,
+   "salaries": 2844047
+  },
+  "total_rows": 3919015,
+  "salary_files": [
+   {
+    "file": "fact_salary_1.csv",
+    "emp_no_from": 10001,
+    "emp_no_to": 60016,
+    "rows": 475000
+   },
+   {
+    "file": "fact_salary_2.csv",
+    "emp_no_from": 60017,
+    "emp_no_to": 109985,
+    "rows": 475000
+   },
+   {
+    "file": "fact_salary_3.csv",
+    "emp_no_from": 109985,
+    "emp_no_to": 250094,
+    "rows": 475000
+   },
+   {
+    "file": "fact_salary_4.csv",
+    "emp_no_from": 250094,
+    "emp_no_to": 400247,
+    "rows": 475000
+   },
+   {
+    "file": "fact_salary_5.csv",
+    "emp_no_from": 400247,
+    "emp_no_to": 450383,
+    "rows": 475000
+   },
+   {
+    "file": "fact_salary_6.csv",
+    "emp_no_from": 450383,
+    "emp_no_to": 499999,
+    "rows": 469047
+   }
+  ],
+  "questions": [
+   {
+    "id": "q01",
+    "title": "How has headcount changed over time?",
+    "visual": "line"
+   },
+   {
+    "id": "q02",
+    "title": "Hires vs leavers: is the workforce growing?",
+    "visual": "waterfall"
+   },
+   {
+    "id": "q03",
+    "title": "Which department is the largest today?",
+    "visual": "bar"
+   },
+   {
+    "id": "q04",
+    "title": "What is the gender mix, overall and by department?",
+    "visual": "donut"
+   },
+   {
+    "id": "q05",
+    "title": "How old is the workforce?",
+    "visual": "bar"
+   },
+   {
+    "id": "q06",
+    "title": "How long do people stay? (tenure)",
+    "visual": "bar"
+   },
+   {
+    "id": "q07",
+    "title": "How are current salaries distributed?",
+    "visual": "bar"
+   },
+   {
+    "id": "q08",
+    "title": "Which department pays best on average?",
+    "visual": "bar"
+   },
+   {
+    "id": "q09",
+    "title": "How has the average salary grown since 1985?",
+    "visual": "line"
+   },
+   {
+    "id": "q10",
+    "title": "Is there a gender pay gap?",
+    "visual": "bar"
+   },
+   {
+    "id": "q11",
+    "title": "Which titles are most common today?",
+    "visual": "treemap"
+   },
+   {
+    "id": "q12",
+    "title": "What does the title pyramid look like?",
+    "visual": "funnel"
+   },
+   {
+    "id": "q13",
+    "title": "How many managers per department, and their span of control?",
+    "visual": "bar"
+   },
+   {
+    "id": "q14",
+    "title": "Gender mix by department",
+    "visual": "heatmap"
+   },
+   {
+    "id": "q15",
+    "title": "When was each department's workforce hired?",
+    "visual": "heatmap"
+   },
+   {
+    "id": "q16",
+    "title": "What does each title pay on average?",
+    "visual": "bar"
+   },
+   {
+    "id": "q17",
+    "title": "Does pay rise with tenure?",
+    "visual": "bubble"
+   },
+   {
+    "id": "q18",
+    "title": "How did department pay grow, 1990 vs 2001?",
+    "visual": "slope"
+   },
+   {
+    "id": "q19",
+    "title": "Workforce composition at a glance",
+    "visual": "waffle"
+   },
+   {
+    "id": "q20",
+    "title": "Headcount today vs the all-time peak",
+    "visual": "gauge"
+   },
+   {
+    "id": "q21",
+    "title": "Age structure by department",
+    "visual": "small_multiples"
+   }
+  ]
+ },
+ "years": [
+  1985,
+  1986,
+  1987,
+  1988,
+  1989,
+  1990,
+  1991,
+  1992,
+  1993,
+  1994,
+  1995,
+  1996,
+  1997,
+  1998,
+  1999,
+  2000,
+  2001,
+  2002
+ ],
+ "headcount_by_year": [
+  {
+   "year": 1985,
+   "headcount": 35227
+  },
+  {
+   "year": 1986,
+   "headcount": 71003
+  },
+  {
+   "year": 1987,
+   "headcount": 103836
+  },
+  {
+   "year": 1988,
+   "headcount": 134367
+  },
+  {
+   "year": 1989,
+   "headcount": 161473
+  },
+  {
+   "year": 1990,
+   "headcount": 185489
+  },
+  {
+   "year": 1991,
+   "headcount": 206174
+  },
+  {
+   "year": 1992,
+   "headcount": 224259
+  },
+  {
+   "year": 1993,
+   "headcount": 239289
+  },
+  {
+   "year": 1994,
+   "headcount": 250989
+  },
+  {
+   "year": 1995,
+   "headcount": 259365
+  },
+  {
+   "year": 1996,
+   "headcount": 264609
+  },
+  {
+   "year": 1997,
+   "headcount": 266209
+  },
+  {
+   "year": 1998,
+   "headcount": 264423
+  },
+  {
+   "year": 1999,
+   "headcount": 258973
+  },
+  {
+   "year": 2000,
+   "headcount": 251376
+  },
+  {
+   "year": 2001,
+   "headcount": 244135
+  },
+  {
+   "year": 2002,
+   "headcount": 240124
+  }
+ ],
+ "headcount_waterfall": [
+  {
+   "label": "1985",
+   "value": 35227,
+   "kind": "start"
+  },
+  {
+   "label": "1986",
+   "value": 36150,
+   "kind": "hires"
+  },
+  {
+   "label": "1986",
+   "value": -374,
+   "kind": "leavers"
+  },
+  {
+   "label": "1987",
+   "value": 33501,
+   "kind": "hires"
+  },
+  {
+   "label": "1987",
+   "value": -668,
+   "kind": "leavers"
+  },
+  {
+   "label": "1988",
+   "value": 31436,
+   "kind": "hires"
+  },
+  {
+   "label": "1988",
+   "value": -905,
+   "kind": "leavers"
+  },
+  {
+   "label": "1989",
+   "value": 28394,
+   "kind": "hires"
+  },
+  {
+   "label": "1989",
+   "value": -1288,
+   "kind": "leavers"
+  },
+  {
+   "label": "1990",
+   "value": 25610,
+   "kind": "hires"
+  },
+  {
+   "label": "1990",
+   "value": -1594,
+   "kind": "leavers"
+  },
+  {
+   "label": "1991",
+   "value": 22568,
+   "kind": "hires"
+  },
+  {
+   "label": "1991",
+   "value": -1883,
+   "kind": "leavers"
+  },
+  {
+   "label": "1992",
+   "value": 20402,
+   "kind": "hires"
+  },
+  {
+   "label": "1992",
+   "value": -2317,
+   "kind": "leavers"
+  },
+  {
+   "label": "1993",
+   "value": 17772,
+   "kind": "hires"
+  },
+  {
+   "label": "1993",
+   "value": -2742,
+   "kind": "leavers"
+  },
+  {
+   "label": "1994",
+   "value": 14835,
+   "kind": "hires"
+  },
+  {
+   "label": "1994",
+   "value": -3135,
+   "kind": "leavers"
+  },
+  {
+   "label": "1995",
+   "value": 12115,
+   "kind": "hires"
+  },
+  {
+   "label": "1995",
+   "value": -3739,
+   "kind": "leavers"
+  },
+  {
+   "label": "1996",
+   "value": 9574,
+   "kind": "hires"
+  },
+  {
+   "label": "1996",
+   "value": -4330,
+   "kind": "leavers"
+  },
+  {
+   "label": "1997",
+   "value": 6669,
+   "kind": "hires"
+  },
+  {
+   "label": "1997",
+   "value": -5069,
+   "kind": "leavers"
+  },
+  {
+   "label": "1998",
+   "value": 4155,
+   "kind": "hires"
+  },
+  {
+   "label": "1998",
+   "value": -5941,
+   "kind": "leavers"
+  },
+  {
+   "label": "1999",
+   "value": 1514,
+   "kind": "hires"
+  },
+  {
+   "label": "1999",
+   "value": -6964,
+   "kind": "leavers"
+  },
+  {
+   "label": "2000",
+   "value": 13,
+   "kind": "hires"
+  },
+  {
+   "label": "2000",
+   "value": -7610,
+   "kind": "leavers"
+  },
+  {
+   "label": "2001",
+   "value": 0,
+   "kind": "hires"
+  },
+  {
+   "label": "2001",
+   "value": -7241,
+   "kind": "leavers"
+  },
+  {
+   "label": "2002",
+   "value": 0,
+   "kind": "hires"
+  },
+  {
+   "label": "2002",
+   "value": -4011,
+   "kind": "leavers"
+  },
+  {
+   "label": "2002",
+   "value": 240124,
+   "kind": "end"
+  }
+ ],
+ "hires_by_year": [
+  {
+   "year": 1985,
+   "hires": 35316,
+   "leavers": 89,
+   "net": 35227
+  },
+  {
+   "year": 1986,
+   "hires": 36150,
+   "leavers": 374,
+   "net": 35776
+  },
+  {
+   "year": 1987,
+   "hires": 33501,
+   "leavers": 668,
+   "net": 32833
+  },
+  {
+   "year": 1988,
+   "hires": 31436,
+   "leavers": 905,
+   "net": 30531
+  },
+  {
+   "year": 1989,
+   "hires": 28394,
+   "leavers": 1288,
+   "net": 27106
+  },
+  {
+   "year": 1990,
+   "hires": 25610,
+   "leavers": 1594,
+   "net": 24016
+  },
+  {
+   "year": 1991,
+   "hires": 22568,
+   "leavers": 1883,
+   "net": 20685
+  },
+  {
+   "year": 1992,
+   "hires": 20402,
+   "leavers": 2317,
+   "net": 18085
+  },
+  {
+   "year": 1993,
+   "hires": 17772,
+   "leavers": 2742,
+   "net": 15030
+  },
+  {
+   "year": 1994,
+   "hires": 14835,
+   "leavers": 3135,
+   "net": 11700
+  },
+  {
+   "year": 1995,
+   "hires": 12115,
+   "leavers": 3739,
+   "net": 8376
+  },
+  {
+   "year": 1996,
+   "hires": 9574,
+   "leavers": 4330,
+   "net": 5244
+  },
+  {
+   "year": 1997,
+   "hires": 6669,
+   "leavers": 5069,
+   "net": 1600
+  },
+  {
+   "year": 1998,
+   "hires": 4155,
+   "leavers": 5941,
+   "net": -1786
+  },
+  {
+   "year": 1999,
+   "hires": 1514,
+   "leavers": 6964,
+   "net": -5450
+  },
+  {
+   "year": 2000,
+   "hires": 13,
+   "leavers": 7610,
+   "net": -7597
+  },
+  {
+   "year": 2001,
+   "hires": 0,
+   "leavers": 7241,
+   "net": -7241
+  },
+  {
+   "year": 2002,
+   "hires": 0,
+   "leavers": 4011,
+   "net": -4011
+  }
+ ],
+ "headcount_by_dept": [
+  {
+   "dept_no": "d005",
+   "dept": "Development",
+   "headcount": 61386
+  },
+  {
+   "dept_no": "d004",
+   "dept": "Production",
+   "headcount": 53304
+  },
+  {
+   "dept_no": "d007",
+   "dept": "Sales",
+   "headcount": 37701
+  },
+  {
+   "dept_no": "d009",
+   "dept": "Customer Service",
+   "headcount": 17569
+  },
+  {
+   "dept_no": "d008",
+   "dept": "Research",
+   "headcount": 15441
+  },
+  {
+   "dept_no": "d001",
+   "dept": "Marketing",
+   "headcount": 14842
+  },
+  {
+   "dept_no": "d006",
+   "dept": "Quality Management",
+   "headcount": 14546
+  },
+  {
+   "dept_no": "d003",
+   "dept": "Human Resources",
+   "headcount": 12898
+  },
+  {
+   "dept_no": "d002",
+   "dept": "Finance",
+   "headcount": 12437
+  }
+ ],
+ "gender": {
+  "overall": {
+   "M": 144114,
+   "F": 96010
+  },
+  "by_dept": [
+   {
+    "dept_no": "d001",
+    "dept": "Marketing",
+    "F": 5864,
+    "M": 8978
+   },
+   {
+    "dept_no": "d002",
+    "dept": "Finance",
+    "F": 5014,
+    "M": 7423
+   },
+   {
+    "dept_no": "d003",
+    "dept": "Human Resources",
+    "F": 5147,
+    "M": 7751
+   },
+   {
+    "dept_no": "d004",
+    "dept": "Production",
+    "F": 21393,
+    "M": 31911
+   },
+   {
+    "dept_no": "d005",
+    "dept": "Development",
+    "F": 24533,
+    "M": 36853
+   },
+   {
+    "dept_no": "d006",
+    "dept": "Quality Management",
+    "F": 5872,
+    "M": 8674
+   },
+   {
+    "dept_no": "d007",
+    "dept": "Sales",
+    "F": 14999,
+    "M": 22702
+   },
+   {
+    "dept_no": "d008",
+    "dept": "Research",
+    "F": 6181,
+    "M": 9260
+   },
+   {
+    "dept_no": "d009",
+    "dept": "Customer Service",
+    "F": 7007,
+    "M": 10562
+   }
+  ]
+ },
+ "age_bands": [
+  {
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "band": "35–39",
+   "count": 56809
+  },
+  {
+   "band": "40–44",
+   "count": 92376
+  },
+  {
+   "band": "45–49",
+   "count": 90939
+  },
+  {
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "band": "60+",
+   "count": 0
+  }
+ ],
+ "tenure_bands": [
+  {
+   "band": "<1 yr",
+   "count": 0
+  },
+  {
+   "band": "1–2 yrs",
+   "count": 1207
+  },
+  {
+   "band": "3–4 yrs",
+   "count": 8620
+  },
+  {
+   "band": "5–9 yrs",
+   "count": 59914
+  },
+  {
+   "band": "10–14 yrs",
+   "count": 113185
+  },
+  {
+   "band": "15+ yrs",
+   "count": 57198
+  }
+ ],
+ "salary_bands": [
+  {
+   "band": "<40k",
+   "count": 85
+  },
+  {
+   "band": "40–50k",
+   "count": 20220
+  },
+  {
+   "band": "50–60k",
+   "count": 44666
+  },
+  {
+   "band": "60–70k",
+   "count": 56236
+  },
+  {
+   "band": "70–80k",
+   "count": 49128
+  },
+  {
+   "band": "80–90k",
+   "count": 32351
+  },
+  {
+   "band": "90–100k",
+   "count": 19939
+  },
+  {
+   "band": "100k+",
+   "count": 17499
+  }
+ ],
+ "avg_salary_by_dept": [
+  {
+   "dept_no": "d007",
+   "dept": "Sales",
+   "avg_salary": 88853,
+   "headcount": 37701
+  },
+  {
+   "dept_no": "d001",
+   "dept": "Marketing",
+   "avg_salary": 80059,
+   "headcount": 14842
+  },
+  {
+   "dept_no": "d002",
+   "dept": "Finance",
+   "avg_salary": 78560,
+   "headcount": 12437
+  },
+  {
+   "dept_no": "d008",
+   "dept": "Research",
+   "avg_salary": 67913,
+   "headcount": 15441
+  },
+  {
+   "dept_no": "d004",
+   "dept": "Production",
+   "avg_salary": 67843,
+   "headcount": 53304
+  },
+  {
+   "dept_no": "d005",
+   "dept": "Development",
+   "avg_salary": 67658,
+   "headcount": 61386
+  },
+  {
+   "dept_no": "d009",
+   "dept": "Customer Service",
+   "avg_salary": 67285,
+   "headcount": 17569
+  },
+  {
+   "dept_no": "d006",
+   "dept": "Quality Management",
+   "avg_salary": 65442,
+   "headcount": 14546
+  },
+  {
+   "dept_no": "d003",
+   "dept": "Human Resources",
+   "avg_salary": 63922,
+   "headcount": 12898
+  }
+ ],
+ "avg_salary_by_year": [
+  {
+   "year": 1985,
+   "avg_salary": 53182,
+   "periods": 18293
+  },
+  {
+   "year": 1986,
+   "avg_salary": 54085,
+   "periods": 37957
+  },
+  {
+   "year": 1987,
+   "avg_salary": 54960,
+   "periods": 57440
+  },
+  {
+   "year": 1988,
+   "avg_salary": 55862,
+   "periods": 76896
+  },
+  {
+   "year": 1989,
+   "avg_salary": 56841,
+   "periods": 95957
+  },
+  {
+   "year": 1990,
+   "avg_salary": 57839,
+   "periods": 114561
+  },
+  {
+   "year": 1991,
+   "avg_salary": 58804,
+   "periods": 132624
+  },
+  {
+   "year": 1992,
+   "avg_salary": 59759,
+   "periods": 151072
+  },
+  {
+   "year": 1993,
+   "avg_salary": 60754,
+   "periods": 168139
+  },
+  {
+   "year": 1994,
+   "avg_salary": 61728,
+   "periods": 185159
+  },
+  {
+   "year": 1995,
+   "avg_salary": 62681,
+   "periods": 201637
+  },
+  {
+   "year": 1996,
+   "avg_salary": 63619,
+   "periods": 218309
+  },
+  {
+   "year": 1997,
+   "avg_salary": 64565,
+   "periods": 233190
+  },
+  {
+   "year": 1998,
+   "avg_salary": 65540,
+   "periods": 247489
+  },
+  {
+   "year": 1999,
+   "avg_salary": 66525,
+   "periods": 260957
+  },
+  {
+   "year": 2000,
+   "avg_salary": 68556,
+   "periods": 255785
+  },
+  {
+   "year": 2001,
+   "avg_salary": 70695,
+   "periods": 247652
+  },
+  {
+   "year": 2002,
+   "avg_salary": 72684,
+   "periods": 140930
+  }
+ ],
+ "avg_salary_by_gender": [
+  {
+   "gender": "F",
+   "avg_salary": 71964,
+   "headcount": 96010
+  },
+  {
+   "gender": "M",
+   "avg_salary": 72045,
+   "headcount": 144114
+  }
+ ],
+ "titles_current": [
+  {
+   "title": "Senior Engineer",
+   "count": 85939
+  },
+  {
+   "title": "Senior Staff",
+   "count": 82024
+  },
+  {
+   "title": "Engineer",
+   "count": 30983
+  },
+  {
+   "title": "Staff",
+   "count": 25526
+  },
+  {
+   "title": "Technique Leader",
+   "count": 12055
+  },
+  {
+   "title": "Assistant Engineer",
+   "count": 3588
+  },
+  {
+   "title": "Manager",
+   "count": 9
+  }
+ ],
+ "title_pyramid": [
+  {
+   "title": "Senior Engineer",
+   "count": 85939
+  },
+  {
+   "title": "Senior Staff",
+   "count": 82024
+  },
+  {
+   "title": "Engineer",
+   "count": 30983
+  },
+  {
+   "title": "Staff",
+   "count": 25526
+  },
+  {
+   "title": "Technique Leader",
+   "count": 12055
+  },
+  {
+   "title": "Assistant Engineer",
+   "count": 3588
+  },
+  {
+   "title": "Manager",
+   "count": 9
+  }
+ ],
+ "managers": [
+  {
+   "dept_no": "d005",
+   "dept": "Development",
+   "managers": 1,
+   "headcount": 61386,
+   "span": 61386.0
+  },
+  {
+   "dept_no": "d004",
+   "dept": "Production",
+   "managers": 1,
+   "headcount": 53304,
+   "span": 53304.0
+  },
+  {
+   "dept_no": "d007",
+   "dept": "Sales",
+   "managers": 1,
+   "headcount": 37701,
+   "span": 37701.0
+  },
+  {
+   "dept_no": "d009",
+   "dept": "Customer Service",
+   "managers": 1,
+   "headcount": 17569,
+   "span": 17569.0
+  },
+  {
+   "dept_no": "d008",
+   "dept": "Research",
+   "managers": 1,
+   "headcount": 15441,
+   "span": 15441.0
+  },
+  {
+   "dept_no": "d001",
+   "dept": "Marketing",
+   "managers": 1,
+   "headcount": 14842,
+   "span": 14842.0
+  },
+  {
+   "dept_no": "d006",
+   "dept": "Quality Management",
+   "managers": 1,
+   "headcount": 14546,
+   "span": 14546.0
+  },
+  {
+   "dept_no": "d003",
+   "dept": "Human Resources",
+   "managers": 1,
+   "headcount": 12898,
+   "span": 12898.0
+  },
+  {
+   "dept_no": "d002",
+   "dept": "Finance",
+   "managers": 1,
+   "headcount": 12437,
+   "span": 12437.0
+  }
+ ],
+ "dept_gender_heatmap": [
+  {
+   "dept": "Marketing",
+   "gender": "F",
+   "count": 5864
+  },
+  {
+   "dept": "Marketing",
+   "gender": "M",
+   "count": 8978
+  },
+  {
+   "dept": "Finance",
+   "gender": "F",
+   "count": 5014
+  },
+  {
+   "dept": "Finance",
+   "gender": "M",
+   "count": 7423
+  },
+  {
+   "dept": "Human Resources",
+   "gender": "F",
+   "count": 5147
+  },
+  {
+   "dept": "Human Resources",
+   "gender": "M",
+   "count": 7751
+  },
+  {
+   "dept": "Production",
+   "gender": "F",
+   "count": 21393
+  },
+  {
+   "dept": "Production",
+   "gender": "M",
+   "count": 31911
+  },
+  {
+   "dept": "Development",
+   "gender": "F",
+   "count": 24533
+  },
+  {
+   "dept": "Development",
+   "gender": "M",
+   "count": 36853
+  },
+  {
+   "dept": "Quality Management",
+   "gender": "F",
+   "count": 5872
+  },
+  {
+   "dept": "Quality Management",
+   "gender": "M",
+   "count": 8674
+  },
+  {
+   "dept": "Sales",
+   "gender": "F",
+   "count": 14999
+  },
+  {
+   "dept": "Sales",
+   "gender": "M",
+   "count": 22702
+  },
+  {
+   "dept": "Research",
+   "gender": "F",
+   "count": 6181
+  },
+  {
+   "dept": "Research",
+   "gender": "M",
+   "count": 9260
+  },
+  {
+   "dept": "Customer Service",
+   "gender": "F",
+   "count": 7007
+  },
+  {
+   "dept": "Customer Service",
+   "gender": "M",
+   "count": 10562
+  }
+ ],
+ "hires_heatmap": [
+  {
+   "dept": "Marketing",
+   "year": 1985,
+   "hires": 1614
+  },
+  {
+   "dept": "Marketing",
+   "year": 1986,
+   "hires": 1542
+  },
+  {
+   "dept": "Marketing",
+   "year": 1987,
+   "hires": 1471
+  },
+  {
+   "dept": "Marketing",
+   "year": 1988,
+   "hires": 1401
+  },
+  {
+   "dept": "Marketing",
+   "year": 1989,
+   "hires": 1286
+  },
+  {
+   "dept": "Marketing",
+   "year": 1990,
+   "hires": 1098
+  },
+  {
+   "dept": "Marketing",
+   "year": 1991,
+   "hires": 1032
+  },
+  {
+   "dept": "Marketing",
+   "year": 1992,
+   "hires": 905
+  },
+  {
+   "dept": "Marketing",
+   "year": 1993,
+   "hires": 815
+  },
+  {
+   "dept": "Marketing",
+   "year": 1994,
+   "hires": 706
+  },
+  {
+   "dept": "Marketing",
+   "year": 1995,
+   "hires": 515
+  },
+  {
+   "dept": "Marketing",
+   "year": 1996,
+   "hires": 384
+  },
+  {
+   "dept": "Marketing",
+   "year": 1997,
+   "hires": 302
+  },
+  {
+   "dept": "Marketing",
+   "year": 1998,
+   "hires": 209
+  },
+  {
+   "dept": "Marketing",
+   "year": 1999,
+   "hires": 81
+  },
+  {
+   "dept": "Marketing",
+   "year": 2000,
+   "hires": 0
+  },
+  {
+   "dept": "Marketing",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Marketing",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Finance",
+   "year": 1985,
+   "hires": 1536
+  },
+  {
+   "dept": "Finance",
+   "year": 1986,
+   "hires": 1616
+  },
+  {
+   "dept": "Finance",
+   "year": 1987,
+   "hires": 1485
+  },
+  {
+   "dept": "Finance",
+   "year": 1988,
+   "hires": 1386
+  },
+  {
+   "dept": "Finance",
+   "year": 1989,
+   "hires": 1256
+  },
+  {
+   "dept": "Finance",
+   "year": 1990,
+   "hires": 1084
+  },
+  {
+   "dept": "Finance",
+   "year": 1991,
+   "hires": 1000
+  },
+  {
+   "dept": "Finance",
+   "year": 1992,
+   "hires": 896
+  },
+  {
+   "dept": "Finance",
+   "year": 1993,
+   "hires": 790
+  },
+  {
+   "dept": "Finance",
+   "year": 1994,
+   "hires": 641
+  },
+  {
+   "dept": "Finance",
+   "year": 1995,
+   "hires": 545
+  },
+  {
+   "dept": "Finance",
+   "year": 1996,
+   "hires": 407
+  },
+  {
+   "dept": "Finance",
+   "year": 1997,
+   "hires": 269
+  },
+  {
+   "dept": "Finance",
+   "year": 1998,
+   "hires": 186
+  },
+  {
+   "dept": "Finance",
+   "year": 1999,
+   "hires": 66
+  },
+  {
+   "dept": "Finance",
+   "year": 2000,
+   "hires": 1
+  },
+  {
+   "dept": "Finance",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Finance",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1985,
+   "hires": 1559
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1986,
+   "hires": 1619
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1987,
+   "hires": 1477
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1988,
+   "hires": 1394
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1989,
+   "hires": 1283
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1990,
+   "hires": 1167
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1991,
+   "hires": 1094
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1992,
+   "hires": 904
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1993,
+   "hires": 801
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1994,
+   "hires": 714
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1995,
+   "hires": 543
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1996,
+   "hires": 446
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1997,
+   "hires": 278
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1998,
+   "hires": 186
+  },
+  {
+   "dept": "Human Resources",
+   "year": 1999,
+   "hires": 65
+  },
+  {
+   "dept": "Human Resources",
+   "year": 2000,
+   "hires": 3
+  },
+  {
+   "dept": "Human Resources",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Human Resources",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Production",
+   "year": 1985,
+   "hires": 6397
+  },
+  {
+   "dept": "Production",
+   "year": 1986,
+   "hires": 6405
+  },
+  {
+   "dept": "Production",
+   "year": 1987,
+   "hires": 5826
+  },
+  {
+   "dept": "Production",
+   "year": 1988,
+   "hires": 5570
+  },
+  {
+   "dept": "Production",
+   "year": 1989,
+   "hires": 4869
+  },
+  {
+   "dept": "Production",
+   "year": 1990,
+   "hires": 4577
+  },
+  {
+   "dept": "Production",
+   "year": 1991,
+   "hires": 3983
+  },
+  {
+   "dept": "Production",
+   "year": 1992,
+   "hires": 3549
+  },
+  {
+   "dept": "Production",
+   "year": 1993,
+   "hires": 3179
+  },
+  {
+   "dept": "Production",
+   "year": 1994,
+   "hires": 2579
+  },
+  {
+   "dept": "Production",
+   "year": 1995,
+   "hires": 2147
+  },
+  {
+   "dept": "Production",
+   "year": 1996,
+   "hires": 1723
+  },
+  {
+   "dept": "Production",
+   "year": 1997,
+   "hires": 1184
+  },
+  {
+   "dept": "Production",
+   "year": 1998,
+   "hires": 718
+  },
+  {
+   "dept": "Production",
+   "year": 1999,
+   "hires": 253
+  },
+  {
+   "dept": "Production",
+   "year": 2000,
+   "hires": 2
+  },
+  {
+   "dept": "Production",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Production",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Development",
+   "year": 1985,
+   "hires": 7845
+  },
+  {
+   "dept": "Development",
+   "year": 1986,
+   "hires": 7908
+  },
+  {
+   "dept": "Development",
+   "year": 1987,
+   "hires": 7394
+  },
+  {
+   "dept": "Development",
+   "year": 1988,
+   "hires": 6914
+  },
+  {
+   "dept": "Development",
+   "year": 1989,
+   "hires": 6335
+  },
+  {
+   "dept": "Development",
+   "year": 1990,
+   "hires": 5581
+  },
+  {
+   "dept": "Development",
+   "year": 1991,
+   "hires": 4968
+  },
+  {
+   "dept": "Development",
+   "year": 1992,
+   "hires": 4581
+  },
+  {
+   "dept": "Development",
+   "year": 1993,
+   "hires": 3961
+  },
+  {
+   "dept": "Development",
+   "year": 1994,
+   "hires": 3276
+  },
+  {
+   "dept": "Development",
+   "year": 1995,
+   "hires": 2730
+  },
+  {
+   "dept": "Development",
+   "year": 1996,
+   "hires": 2097
+  },
+  {
+   "dept": "Development",
+   "year": 1997,
+   "hires": 1471
+  },
+  {
+   "dept": "Development",
+   "year": 1998,
+   "hires": 900
+  },
+  {
+   "dept": "Development",
+   "year": 1999,
+   "hires": 325
+  },
+  {
+   "dept": "Development",
+   "year": 2000,
+   "hires": 2
+  },
+  {
+   "dept": "Development",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Development",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1985,
+   "hires": 1564
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1986,
+   "hires": 1572
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1987,
+   "hires": 1530
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1988,
+   "hires": 1383
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1989,
+   "hires": 1268
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1990,
+   "hires": 1104
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1991,
+   "hires": 976
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1992,
+   "hires": 887
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1993,
+   "hires": 801
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1994,
+   "hires": 676
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1995,
+   "hires": 537
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1996,
+   "hires": 485
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1997,
+   "hires": 285
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1998,
+   "hires": 174
+  },
+  {
+   "dept": "Quality Management",
+   "year": 1999,
+   "hires": 74
+  },
+  {
+   "dept": "Quality Management",
+   "year": 2000,
+   "hires": 0
+  },
+  {
+   "dept": "Quality Management",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Quality Management",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Sales",
+   "year": 1985,
+   "hires": 4678
+  },
+  {
+   "dept": "Sales",
+   "year": 1986,
+   "hires": 4894
+  },
+  {
+   "dept": "Sales",
+   "year": 1987,
+   "hires": 4519
+  },
+  {
+   "dept": "Sales",
+   "year": 1988,
+   "hires": 4199
+  },
+  {
+   "dept": "Sales",
+   "year": 1989,
+   "hires": 3946
+  },
+  {
+   "dept": "Sales",
+   "year": 1990,
+   "hires": 3556
+  },
+  {
+   "dept": "Sales",
+   "year": 1991,
+   "hires": 3002
+  },
+  {
+   "dept": "Sales",
+   "year": 1992,
+   "hires": 2787
+  },
+  {
+   "dept": "Sales",
+   "year": 1993,
+   "hires": 2443
+  },
+  {
+   "dept": "Sales",
+   "year": 1994,
+   "hires": 1992
+  },
+  {
+   "dept": "Sales",
+   "year": 1995,
+   "hires": 1658
+  },
+  {
+   "dept": "Sales",
+   "year": 1996,
+   "hires": 1272
+  },
+  {
+   "dept": "Sales",
+   "year": 1997,
+   "hires": 897
+  },
+  {
+   "dept": "Sales",
+   "year": 1998,
+   "hires": 559
+  },
+  {
+   "dept": "Sales",
+   "year": 1999,
+   "hires": 200
+  },
+  {
+   "dept": "Sales",
+   "year": 2000,
+   "hires": 1
+  },
+  {
+   "dept": "Sales",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Sales",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Research",
+   "year": 1985,
+   "hires": 1578
+  },
+  {
+   "dept": "Research",
+   "year": 1986,
+   "hires": 1636
+  },
+  {
+   "dept": "Research",
+   "year": 1987,
+   "hires": 1495
+  },
+  {
+   "dept": "Research",
+   "year": 1988,
+   "hires": 1451
+  },
+  {
+   "dept": "Research",
+   "year": 1989,
+   "hires": 1253
+  },
+  {
+   "dept": "Research",
+   "year": 1990,
+   "hires": 1132
+  },
+  {
+   "dept": "Research",
+   "year": 1991,
+   "hires": 995
+  },
+  {
+   "dept": "Research",
+   "year": 1992,
+   "hires": 918
+  },
+  {
+   "dept": "Research",
+   "year": 1993,
+   "hires": 792
+  },
+  {
+   "dept": "Research",
+   "year": 1994,
+   "hires": 649
+  },
+  {
+   "dept": "Research",
+   "year": 1995,
+   "hires": 528
+  },
+  {
+   "dept": "Research",
+   "year": 1996,
+   "hires": 431
+  },
+  {
+   "dept": "Research",
+   "year": 1997,
+   "hires": 303
+  },
+  {
+   "dept": "Research",
+   "year": 1998,
+   "hires": 201
+  },
+  {
+   "dept": "Research",
+   "year": 1999,
+   "hires": 66
+  },
+  {
+   "dept": "Research",
+   "year": 2000,
+   "hires": 0
+  },
+  {
+   "dept": "Research",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Research",
+   "year": 2002,
+   "hires": 0
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1985,
+   "hires": 1520
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1986,
+   "hires": 1648
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1987,
+   "hires": 1487
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1988,
+   "hires": 1445
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1989,
+   "hires": 1325
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1990,
+   "hires": 1138
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1991,
+   "hires": 1067
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1992,
+   "hires": 869
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1993,
+   "hires": 795
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1994,
+   "hires": 654
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1995,
+   "hires": 540
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1996,
+   "hires": 416
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1997,
+   "hires": 303
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1998,
+   "hires": 189
+  },
+  {
+   "dept": "Customer Service",
+   "year": 1999,
+   "hires": 74
+  },
+  {
+   "dept": "Customer Service",
+   "year": 2000,
+   "hires": 0
+  },
+  {
+   "dept": "Customer Service",
+   "year": 2001,
+   "hires": 0
+  },
+  {
+   "dept": "Customer Service",
+   "year": 2002,
+   "hires": 0
+  }
+ ],
+ "avg_salary_by_title": [
+  {
+   "title": "Senior Engineer",
+   "avg_salary": 70823,
+   "headcount": 85939
+  },
+  {
+   "title": "Senior Staff",
+   "avg_salary": 80706,
+   "headcount": 82024
+  },
+  {
+   "title": "Engineer",
+   "avg_salary": 59603,
+   "headcount": 30983
+  },
+  {
+   "title": "Staff",
+   "avg_salary": 67331,
+   "headcount": 25526
+  },
+  {
+   "title": "Technique Leader",
+   "avg_salary": 67507,
+   "headcount": 12055
+  },
+  {
+   "title": "Assistant Engineer",
+   "avg_salary": 57318,
+   "headcount": 3588
+  },
+  {
+   "title": "Manager",
+   "avg_salary": 77724,
+   "headcount": 9
+  }
+ ],
+ "salary_by_tenure": [
+  {
+   "band": "<1 yr",
+   "avg_salary": null,
+   "headcount": 0
+  },
+  {
+   "band": "1–2 yrs",
+   "avg_salary": 58190,
+   "headcount": 1207
+  },
+  {
+   "band": "3–4 yrs",
+   "avg_salary": 60362,
+   "headcount": 8620
+  },
+  {
+   "band": "5–9 yrs",
+   "avg_salary": 65918,
+   "headcount": 59914
+  },
+  {
+   "band": "10–14 yrs",
+   "avg_salary": 73181,
+   "headcount": 113185
+  },
+  {
+   "band": "15+ yrs",
+   "avg_salary": 78130,
+   "headcount": 57198
+  }
+ ],
+ "salary_slope_dept": [
+  {
+   "dept_no": "d001",
+   "dept": "Marketing",
+   "y1990": 65626,
+   "y2001": 78731
+  },
+  {
+   "dept_no": "d002",
+   "dept": "Finance",
+   "y1990": 65266,
+   "y2001": 77365
+  },
+  {
+   "dept_no": "d003",
+   "dept": "Human Resources",
+   "y1990": 48863,
+   "y2001": 62496
+  },
+  {
+   "dept_no": "d004",
+   "dept": "Production",
+   "y1990": 53728,
+   "y2001": 66536
+  },
+  {
+   "dept_no": "d005",
+   "dept": "Development",
+   "y1990": 53574,
+   "y2001": 66315
+  },
+  {
+   "dept_no": "d006",
+   "dept": "Quality Management",
+   "y1990": 50886,
+   "y2001": 64141
+  },
+  {
+   "dept_no": "d007",
+   "dept": "Sales",
+   "y1990": 74929,
+   "y2001": 87511
+  },
+  {
+   "dept_no": "d008",
+   "dept": "Research",
+   "y1990": 53772,
+   "y2001": 66668
+  },
+  {
+   "dept_no": "d009",
+   "dept": "Customer Service",
+   "y1990": 49628,
+   "y2001": 65602
+  }
+ ],
+ "dept_flows": [
+  {
+   "from": "Development",
+   "to": "Production",
+   "moves": 4407
+  },
+  {
+   "from": "Development",
+   "to": "Research",
+   "moves": 4328
+  },
+  {
+   "from": "Production",
+   "to": "Quality Management",
+   "moves": 3419
+  },
+  {
+   "from": "Production",
+   "to": "Customer Service",
+   "moves": 3385
+  },
+  {
+   "from": "Sales",
+   "to": "Marketing",
+   "moves": 2738
+  },
+  {
+   "from": "Sales",
+   "to": "Customer Service",
+   "moves": 2581
+  },
+  {
+   "from": "Research",
+   "to": "Production",
+   "moves": 942
+  },
+  {
+   "from": "Quality Management",
+   "to": "Production",
+   "moves": 937
+  },
+  {
+   "from": "Marketing",
+   "to": "Sales",
+   "moves": 912
+  },
+  {
+   "from": "Finance",
+   "to": "Human Resources",
+   "moves": 904
+  },
+  {
+   "from": "Research",
+   "to": "Development",
+   "moves": 897
+  },
+  {
+   "from": "Customer Service",
+   "to": "Production",
+   "moves": 892
+  }
+ ],
+ "waffle": [
+  {
+   "dept": "Development",
+   "cells": 26
+  },
+  {
+   "dept": "Production",
+   "cells": 22
+  },
+  {
+   "dept": "Sales",
+   "cells": 16
+  },
+  {
+   "dept": "Customer Service",
+   "cells": 7
+  },
+  {
+   "dept": "Research",
+   "cells": 7
+  },
+  {
+   "dept": "Marketing",
+   "cells": 6
+  },
+  {
+   "dept": "Quality Management",
+   "cells": 6
+  },
+  {
+   "dept": "Human Resources",
+   "cells": 5
+  },
+  {
+   "dept": "Finance",
+   "cells": 5
+  }
+ ],
+ "gauge": {
+  "current": 240124,
+  "peak": 266209,
+  "peak_year": 1997
+ },
+ "age_by_dept": [
+  {
+   "dept": "Marketing",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Marketing",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Marketing",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Marketing",
+   "band": "35–39",
+   "count": 3533
+  },
+  {
+   "dept": "Marketing",
+   "band": "40–44",
+   "count": 5758
+  },
+  {
+   "dept": "Marketing",
+   "band": "45–49",
+   "count": 5551
+  },
+  {
+   "dept": "Marketing",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Marketing",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Marketing",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Finance",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Finance",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Finance",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Finance",
+   "band": "35–39",
+   "count": 2960
+  },
+  {
+   "dept": "Finance",
+   "band": "40–44",
+   "count": 4763
+  },
+  {
+   "dept": "Finance",
+   "band": "45–49",
+   "count": 4714
+  },
+  {
+   "dept": "Finance",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Finance",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Finance",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Human Resources",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Human Resources",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Human Resources",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Human Resources",
+   "band": "35–39",
+   "count": 3043
+  },
+  {
+   "dept": "Human Resources",
+   "band": "40–44",
+   "count": 4980
+  },
+  {
+   "dept": "Human Resources",
+   "band": "45–49",
+   "count": 4875
+  },
+  {
+   "dept": "Human Resources",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Human Resources",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Human Resources",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Production",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Production",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Production",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Production",
+   "band": "35–39",
+   "count": 12500
+  },
+  {
+   "dept": "Production",
+   "band": "40–44",
+   "count": 20553
+  },
+  {
+   "dept": "Production",
+   "band": "45–49",
+   "count": 20251
+  },
+  {
+   "dept": "Production",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Production",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Production",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Development",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Development",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Development",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Development",
+   "band": "35–39",
+   "count": 14446
+  },
+  {
+   "dept": "Development",
+   "band": "40–44",
+   "count": 23764
+  },
+  {
+   "dept": "Development",
+   "band": "45–49",
+   "count": 23176
+  },
+  {
+   "dept": "Development",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Development",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Development",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Quality Management",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Quality Management",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Quality Management",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Quality Management",
+   "band": "35–39",
+   "count": 3404
+  },
+  {
+   "dept": "Quality Management",
+   "band": "40–44",
+   "count": 5593
+  },
+  {
+   "dept": "Quality Management",
+   "band": "45–49",
+   "count": 5549
+  },
+  {
+   "dept": "Quality Management",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Quality Management",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Quality Management",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Sales",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Sales",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Sales",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Sales",
+   "band": "35–39",
+   "count": 8925
+  },
+  {
+   "dept": "Sales",
+   "band": "40–44",
+   "count": 14523
+  },
+  {
+   "dept": "Sales",
+   "band": "45–49",
+   "count": 14253
+  },
+  {
+   "dept": "Sales",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Sales",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Sales",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Research",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Research",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Research",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Research",
+   "band": "35–39",
+   "count": 3737
+  },
+  {
+   "dept": "Research",
+   "band": "40–44",
+   "count": 5825
+  },
+  {
+   "dept": "Research",
+   "band": "45–49",
+   "count": 5879
+  },
+  {
+   "dept": "Research",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Research",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Research",
+   "band": "60+",
+   "count": 0
+  },
+  {
+   "dept": "Customer Service",
+   "band": "<25",
+   "count": 0
+  },
+  {
+   "dept": "Customer Service",
+   "band": "25–29",
+   "count": 0
+  },
+  {
+   "dept": "Customer Service",
+   "band": "30–34",
+   "count": 0
+  },
+  {
+   "dept": "Customer Service",
+   "band": "35–39",
+   "count": 4261
+  },
+  {
+   "dept": "Customer Service",
+   "band": "40–44",
+   "count": 6617
+  },
+  {
+   "dept": "Customer Service",
+   "band": "45–49",
+   "count": 6691
+  },
+  {
+   "dept": "Customer Service",
+   "band": "50–54",
+   "count": 0
+  },
+  {
+   "dept": "Customer Service",
+   "band": "55–59",
+   "count": 0
+  },
+  {
+   "dept": "Customer Service",
+   "band": "60+",
+   "count": 0
+  }
+ ],
+ "panelStats": {
+  "q01": "Peak 266,209 in 1997 · 35,227 in 1985 · 240,124 today",
+  "q02": "300,024 hired 1985–2002 · 59,900 left · net +204,897",
+  "q03": "Largest: Development (61,386) · smallest: Finance (12,437)",
+  "q04": "40.0% women · 60.0% men · 240,124 current employees",
+  "q05": "Most common band: 40–44 · as of 1 Jan 2002",
+  "q06": "Most common tenure: 10–14 yrs · as of 1 Jan 2002",
+  "q07": "Most common band: 60–70k · current salaries only",
+  "q08": "Highest: Sales (88,853) · lowest: Human Resources (63,922)",
+  "q09": "53,182 (1985) → 72,684 (2002) · +36.7%",
+  "q10": "Women 71,964 vs men 72,045 · gap 0.1% · current salaries only",
+  "q11": "7 titles · most common: Senior Engineer (85,939)",
+  "q12": "7 levels · Senior Engineer at the top",
+  "q13": "9 current managers · widest span: Development (61,386)",
+  "q14": "Women's share by department, darkest = highest share",
+  "q15": "Hires by first department and hire year, 1985–2002",
+  "q16": "Highest: Senior Staff (80,706) · lowest: Assistant Engineer (57,318)",
+  "q17": "Each bubble is a tenure band: size is headcount",
+  "q18": "Average salary set in 1990 vs 2001, by department at the time",
+  "q19": "One cell = 1% of 240,124 current employees",
+  "q20": "240,124 today vs peak 266,209 in 1997",
+  "q21": "Age bands within each department, as of 1 Jan 2002"
+ }
+};
+const fmt = n => n.toLocaleString('en-US');
+const money = n => '$' + fmt(Math.round(n));
+const DEPTS = DATA.headcount_by_dept.map(d => d.dept);
+const DEPT_COLOR = {
+  'Development':'#2563eb','Production':'#0e7490','Sales':'#059669',
+  'Customer Service':'#d97706','Research':'#7c3aed','Marketing':'#db2777',
+  'Quality Management':'#65a30d','Human Resources':'#ea580c','Finance':'#475569'
+};
+const F_COL = '#db2777', M_COL = '#2563eb', GREY = '#d9dee6';
+const state = {dept:'ALL', gender:'ALL', year:2002};
+let charts = {};
+Chart.defaults.font.family = '-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+Chart.defaults.color = '#68727e';
+function mk(id, cfg){ const el=document.getElementById(id); if(charts[id]) charts[id].destroy(); charts[id]=new Chart(el, cfg); }
+function destroyAll(){ Object.values(charts).forEach(c=>c.destroy()); charts={}; }
+function heat(t){ const r=Math.round(239+(29-239)*t), g=Math.round(246+(78-246)*t), b=Math.round(253+(216-253)*t); return 'rgb('+r+','+g+','+b+')'; }
+
+/* ---------- slicers ---------- */
+function renderDeptBtns(){
+  const el = document.getElementById('deptBtns');
+  el.innerHTML = ['ALL'].concat(DEPTS).map(d=>'<button class="cbtn'+(state.dept===d?' on':'')+'" data-d="'+d+'">'+(d==='ALL'?'All departments':d)+'</button>').join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ state.dept=b.dataset.d; renderAll(); });
+}
+
+/* ---------- KPIs ---------- */
+function renderKPIs(){
+  const hc = DATA.headcount_by_year.find(y=>y.year===state.year);
+  const sal = DATA.avg_salary_by_year.find(y=>y.year===state.year);
+  const cards = [
+    {v:fmt(240124), u:'Current headcount', l:'as of 1 Jan 2002', d:'Peak 266,209 in 1997', c:'flat'},
+    {v:fmt(300024), u:'Total hired', l:'1985-2002', d:'59,900 leavers', c:'flat'},
+    {v:'40.0%', u:'Women', l:'96,010 of 240,124', d:'60.0% men', c:'flat'},
+    {v:money(72684), u:'Avg salary, 2002', l:'current salaries', d:'+36.7% since 1985', c:'up'},
+    {v:fmt(61386), u:'Largest dept', l:'Development, 25.6% of staff', d:'Smallest: Finance 12,437', c:'flat'},
+    {v:fmt(hc.headcount), u:'Headcount in '+state.year, l:'avg salary '+money(sal.avg_salary), d: state.year===1997?'Peak year':'vs peak 266,209', c: state.year===1997?'up':'flat'}
+  ];
+  document.getElementById('kpis').innerHTML = cards.map(k=>'<div class="kpi"><div class="v">'+k.v+'</div><div class="u">'+k.u+'</div><div class="l">'+k.l+'</div><div class="d '+k.c+'">'+k.d+'</div></div>').join('');
+}
+
+/* ---------- Chart.js panels ---------- */
+function renderQ01(){
+  const yrs = DATA.headcount_by_year.map(r=>r.year);
+  const vals = DATA.headcount_by_year.map(r=>r.headcount);
+  mk('c01',{type:'line',data:{labels:yrs,datasets:[{data:vals,borderColor:'#1d4ed8',backgroundColor:'rgba(29,78,216,.10)',fill:true,tension:.25,pointRadius:yrs.map(y=>y===state.year?5:2),pointBackgroundColor:'#1d4ed8'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Headcount: '+fmt(c.parsed.y)}}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}});
+}
+function renderQ02(){
+  const wf = DATA.headcount_waterfall;
+  let run = 0; const data=[], cols=[], labels=[];
+  wf.forEach(e=>{
+    let lo, hi;
+    if(e.kind==='start'){ lo=0; hi=e.value; run=e.value; cols.push('#1c2733'); labels.push(e.label); }
+    else if(e.kind==='hires'){ lo=run; hi=run+e.value; run=hi; cols.push('#059669'); labels.push(e.label+' hires'); }
+    else if(e.kind==='leavers'){ hi=run; lo=run+e.value; run=lo; cols.push('#dc2626'); labels.push(e.label+' leavers'); }
+    else { lo=0; hi=e.value; cols.push('#1d4ed8'); labels.push(e.label); }
+    data.push([lo,hi]);
+  });
+  mk('c02',{type:'bar',data:{labels,datasets:[{data,backgroundColor:cols,borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'From '+fmt(c.raw[0])+' to '+fmt(c.raw[1])+' ('+(c.raw[1]>=c.raw[0]?'+':'')+fmt(c.raw[1]-c.raw[0])+')'}}},scales:{x:{ticks:{autoSkip:true,maxTicksLimit:12}},y:{ticks:{callback:v=>fmt(v)}}}}});
+}
+function renderQ03(){
+  const rows = DATA.headcount_by_dept;
+  mk('c03',{type:'bar',data:{labels:rows.map(r=>r.dept),datasets:[{data:rows.map(r=>r.headcount),backgroundColor:rows.map(r=>state.dept==='ALL'||state.dept===r.dept?DEPT_COLOR[r.dept]:GREY),borderRadius:5}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed.x)+' employees ('+(100*c.parsed.x/240124).toFixed(1)+'% of current staff)'}}},scales:{x:{ticks:{callback:v=>fmt(v)}}}}});
+}
+function renderQ04(){
+  let F, M, scope;
+  if(state.dept==='ALL'){ F=DATA.gender.overall.F; M=DATA.gender.overall.M; scope='All departments'; }
+  else { const r=DATA.gender.by_dept.find(d=>d.dept===state.dept); F=r.F; M=r.M; scope=state.dept; }
+  document.getElementById('q04scope').textContent = scope+' : '+fmt(F)+' women ('+(100*F/(F+M)).toFixed(1)+'%) : '+fmt(M)+' men';
+  mk('c04',{type:'doughnut',data:{labels:['Women','Men'],datasets:[{data:[F,M],backgroundColor:[F_COL,M_COL],offset:state.gender==='F'?[8,0]:state.gender==='M'?[0,8]:[0,0]}]},options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.label+': '+fmt(c.parsed)+' ('+(100*c.parsed/(F+M)).toFixed(1)+'%)'}}}}});
+}
+function barChart(id, labels, values, color){
+  mk(id,{type:'bar',data:{labels,datasets:[{data:values,backgroundColor:color,borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed.y)+' employees'}}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}});
+}
+function renderQ08(){
+  const rows = DATA.avg_salary_by_dept;
+  mk('c08',{type:'bar',data:{labels:rows.map(r=>r.dept),datasets:[{data:rows.map(r=>r.avg_salary),backgroundColor:rows.map(r=>state.dept==='ALL'||state.dept===r.dept?DEPT_COLOR[r.dept]:GREY),borderRadius:5}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.parsed.x)+' average, '+fmt(rows[c.dataIndex].headcount)+' employees'}}},scales:{x:{min:55000,ticks:{callback:v=>money(v)}}}}});
+}
+function renderQ09(){
+  const yrs = DATA.avg_salary_by_year.map(r=>r.year);
+  const vals = DATA.avg_salary_by_year.map(r=>r.avg_salary);
+  mk('c09',{type:'line',data:{labels:yrs,datasets:[{data:vals,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.10)',fill:true,tension:.25,pointRadius:yrs.map(y=>y===state.year?5:2),pointBackgroundColor:'#059669'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Avg salary: '+money(c.parsed.y)}}},scales:{y:{ticks:{callback:v=>money(v)}}}}});
+}
+function renderQ10(){
+  const F = DATA.avg_salary_by_gender.find(r=>r.gender==='F');
+  const M = DATA.avg_salary_by_gender.find(r=>r.gender==='M');
+  mk('c10',{type:'bar',data:{labels:['Women','Men'],datasets:[{data:[F.avg_salary, M.avg_salary],backgroundColor:[state.gender==='ALL'||state.gender==='F'?F_COL:GREY, state.gender==='ALL'||state.gender==='M'?M_COL:GREY],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Avg salary: '+money(c.parsed.y)}}},scales:{y:{min:60000,ticks:{callback:v=>money(v)}}}}});
+}
+function renderQ13(){
+  const rows = DATA.managers;
+  mk('c13',{type:'bar',data:{labels:rows.map(r=>r.dept),datasets:[{data:rows.map(r=>r.span),backgroundColor:rows.map(r=>state.dept==='ALL'||state.dept===r.dept?DEPT_COLOR[r.dept]:GREY),borderRadius:5}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'1 manager, span of control '+fmt(c.parsed.x)}}},scales:{x:{ticks:{callback:v=>fmt(v)}}}}});
+}
+function renderQ16(){
+  const rows = DATA.avg_salary_by_title.slice().sort((a,b)=>b.avg_salary-a.avg_salary);
+  mk('c16',{type:'bar',data:{labels:rows.map(r=>r.title),datasets:[{data:rows.map(r=>r.avg_salary),backgroundColor:'#0e7490',borderRadius:5}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.parsed.x)+' average, '+fmt(rows[c.dataIndex].headcount)+' employees'}}},scales:{x:{min:50000,ticks:{callback:v=>money(v)}}}}});
+}
+function renderQ17(){
+  const mid = {'1–2 yrs':1.5,'3–4 yrs':3.5,'5–9 yrs':7,'10–14 yrs':12,'15+ yrs':17.5};
+  const pts = DATA.salary_by_tenure.filter(r=>r.avg_salary!==null).map(r=>({x:mid[r.band], y:r.avg_salary, r:4+Math.sqrt(r.headcount)/30, band:r.band, hc:r.headcount}));
+  mk('c17',{type:'bubble',data:{datasets:[{data:pts,backgroundColor:'rgba(29,78,216,.55)',borderColor:'#1d4ed8'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Tenure '+c.raw.band+': avg '+money(c.raw.y)+', '+fmt(c.raw.hc)+' employees'}}},scales:{x:{title:{display:true,text:'Tenure (years)'},min:0,max:20},y:{title:{display:true,text:'Average salary'},ticks:{callback:v=>money(v)}}}}});
+}
+function renderQ20(){
+  const g = DATA.gauge;
+  const pctNow = 100*g.current/g.peak;
+  const centerText = {id:'ct', afterDraw(chart){
+    const meta = chart.getDatasetMeta(0); const x = meta.data[0].x, y = meta.data[0].y; const ctx = chart.ctx;
+    ctx.save(); ctx.textAlign='center'; ctx.fillStyle='#1c2733'; ctx.font='800 26px sans-serif';
+    ctx.fillText(pctNow.toFixed(1)+'%', x, y-6);
+    ctx.font='600 12px sans-serif'; ctx.fillStyle='#68727e';
+    ctx.fillText('of the 1997 peak', x, y+14); ctx.restore();
+  }};
+  mk('c20',{type:'doughnut',data:{labels:['Today','Gap to peak'],datasets:[{data:[g.current, g.peak-g.current],backgroundColor:['#1d4ed8','#e3e7ec'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,rotation:270,circumference:180,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+fmt(c.parsed)}} }},plugins:[centerText]});
+}
+
+/* ---------- custom visuals ---------- */
+function renderTreemap(){
+  const cols=['#1d4ed8','#0e7490','#059669','#d97706','#7c3aed','#db2777','#65a30d'];
+  document.getElementById('tm11').innerHTML = DATA.titles_current.map((t,i)=>{
+    const share=(100*t.count/240124).toFixed(1);
+    return '<div style="flex:'+t.count+' 1 0;background:'+cols[i]+'" title="'+t.title+': '+fmt(t.count)+'"><span class="t">'+t.title+'</span><span class="n">'+fmt(t.count)+' &middot; '+share+'%</span></div>';
+  }).join('');
+}
+function renderFunnel(){
+  const max = DATA.title_pyramid[0].count;
+  const cols=['#1d4ed8','#2563eb','#3b82f6','#60a5fa','#93c5fd','#bfdbfe','#dbeafe'];
+  document.getElementById('fun12').innerHTML = DATA.title_pyramid.map((t,i)=>{
+    const w = Math.max(16, 100*t.count/max);
+    const tc = i>=5 ? '#1c2733' : '#fff';
+    return '<div class="row" style="width:'+w.toFixed(1)+'%;background:'+cols[i]+';color:'+tc+'">'+t.title+' &middot; '+fmt(t.count)+'</div>';
+  }).join('');
+}
+function renderHM14(){
+  const rows = DATA.gender.by_dept;
+  let h='<table class="hm"><tr><th class="cn">Department</th><th>Women</th><th>Men</th><th>Women %</th></tr>';
+  rows.forEach(r=>{
+    const share = r.F/(r.F+r.M);
+    const t = Math.max(0, Math.min(1, (share-0.385)/(0.415-0.385)));
+    const hl = state.dept===r.dept ? ' class="hl"' : '';
+    const fhl = state.gender==='F' ? ' class="hlcol"' : '';
+    const mhl = state.gender==='M' ? ' class="hlcol"' : '';
+    h+='<tr'+hl+'><th class="cn">'+r.dept+'</th><td'+fhl+' style="background:'+heat(t)+'">'+fmt(r.F)+'</td><td'+mhl+' style="background:'+heat(1-t)+'">'+fmt(r.M)+'</td><td>'+(100*share).toFixed(1)+'%</td></tr>';
+  });
+  h+='</table>';
+  document.getElementById('hm14').innerHTML=h;
+}
+function renderHM15(){
+  const years = DATA.years;
+  const byDept = {};
+  DATA.hires_heatmap.forEach(r=>{ (byDept[r.dept]=byDept[r.dept]||{})[r.year]=r.hires; });
+  const max = 7908;
+  let h='<table class="hm"><tr><th class="cn">Department</th>'+years.map(y=>'<th>'+y+'</th>').join('')+'</tr>';
+  DEPTS.forEach(d=>{
+    const hl = state.dept===d ? ' class="hl"' : '';
+    h+='<tr'+hl+'><th class="cn">'+d+'</th>';
+    years.forEach(y=>{
+      const v = byDept[d][y]||0;
+      const t = v/max;
+      h+='<td style="background:'+heat(t)+';color:'+(t>0.55?'#fff':'#17352a')+'" title="'+d+' '+y+': '+fmt(v)+' hires">'+v+'</td>';
+    });
+    h+='</tr>';
+  });
+  h+='</table>';
+  document.getElementById('hm15').innerHTML=h;
+}
+function renderSlope(){
+  const rows = DATA.salary_slope_dept;
+  const W=720, H=340, x0=158, x1=560, top=34, bot=306;
+  const lo=45000, hi=90000;
+  const y = v => bot - (v-lo)/(hi-lo)*(bot-top);
+  let s='<svg viewBox="0 0 720 340" style="width:100%;height:auto;display:block" role="img" aria-label="Slope chart of average salary by department, 1990 vs 2001">';
+  s+='<text x="'+x0+'" y="16" font-size="12" font-weight="700" fill="#68727e">1990</text><text x="'+x1+'" y="16" font-size="12" font-weight="700" fill="#68727e">2001</text>';
+  rows.forEach(r=>{
+    const on = state.dept==='ALL'||state.dept===r.dept;
+    const c = on ? DEPT_COLOR[r.dept] : '#c9cfd8';
+    s+='<line x1="'+x0+'" y1="'+y(r.y1990)+'" x2="'+x1+'" y2="'+y(r.y2001)+'" stroke="'+c+'" stroke-width="2.5" opacity="'+(on?1:.45)+'"/>';
+    s+='<circle cx="'+x0+'" cy="'+y(r.y1990)+'" r="3.5" fill="'+c+'"/><circle cx="'+x1+'" cy="'+y(r.y2001)+'" r="3.5" fill="'+c+'"/>';
+    s+='<text x="'+(x0-8)+'" y="'+(y(r.y1990)+4)+'" font-size="11.5" text-anchor="end" fill="#1c2733">'+r.dept+' '+money(r.y1990)+'</text>';
+    s+='<text x="'+(x1+8)+'" y="'+(y(r.y2001)+4)+'" font-size="11.5" fill="#1c2733">'+money(r.y2001)+'</text>';
+  });
+  s+='</svg>';
+  document.getElementById('slope18').innerHTML=s;
+}
+function renderWaffle(){
+  let cells='';
+  DATA.waffle.forEach(w=>{ for(let i=0;i<w.cells;i++) cells+='<i style="background:'+DEPT_COLOR[w.dept]+'" title="'+w.dept+'"></i>'; });
+  document.getElementById('wf19').innerHTML=cells;
+  document.getElementById('wfl19').innerHTML = DATA.waffle.map(w=>'<span><span class="sw" style="background:'+DEPT_COLOR[w.dept]+'"></span><b>'+w.dept+'</b> '+w.cells+'%</span>').join('');
+}
+function renderSM(){
+  const max = 23764;
+  const byDept = {};
+  DATA.age_by_dept.forEach(r=>{ (byDept[r.dept]=byDept[r.dept]||[]).push(r); });
+  document.getElementById('sm21').innerHTML = DEPTS.map(d=>{
+    const rows = byDept[d].filter(r=>r.count>0);
+    const bars = rows.map(r=>'<div class="smbar"><span class="lb">'+r.band+'</span><span class="tr"><span class="fl" style="display:block;width:'+(100*r.count/max).toFixed(1)+'%;background:'+DEPT_COLOR[d]+'"></span></span><span class="vl">'+fmt(r.count)+'</span></div>').join('');
+    return '<div class="smcard'+(state.dept===d?' hl':'')+'"><h4>'+d+'</h4>'+bars+'</div>';
+  }).join('');
+}
+function renderMoves(){
+  const max = DATA.dept_flows[0].moves;
+  document.getElementById('mvExtra').innerHTML = DATA.dept_flows.map(f=>'<div class="r"><span class="f">'+f.from+' &rarr; '+f.to+'</span><span class="bar" style="flex:0 0 auto;width:'+Math.round(100*f.moves/max)+'px;max-width:120px"></span><span class="n">'+fmt(f.moves)+'</span></div>').join('');
+}
+function renderStats(){
+  Object.keys(DATA.panelStats).forEach(k=>{
+    const el=document.getElementById('s'+k.slice(1));
+    if(el) el.innerHTML = '<b>Stat:</b> '+DATA.panelStats[k];
+  });
+}
+
+/* ---------- render all ---------- */
+function renderAll(){
+  destroyAll();
+  renderDeptBtns();
+  renderKPIs();
+  renderQ01(); renderQ02(); renderQ03(); renderQ04();
+  barChart('c05', DATA.age_bands.map(r=>r.band), DATA.age_bands.map(r=>r.count), '#1d4ed8');
+  barChart('c06', DATA.tenure_bands.map(r=>r.band), DATA.tenure_bands.map(r=>r.count), '#0e7490');
+  barChart('c07', DATA.salary_bands.map(r=>r.band), DATA.salary_bands.map(r=>r.count), '#059669');
+  renderQ08(); renderQ09(); renderQ10();
+  renderTreemap(); renderFunnel();
+  renderQ13(); renderHM14(); renderHM15();
+  renderQ16(); renderQ17(); renderSlope(); renderWaffle(); renderQ20(); renderMoves(); renderSM();
+  renderStats();
+}
+document.getElementById('yearSlider').addEventListener('input', e=>{ state.year=+e.target.value; document.getElementById('yearBig').textContent=state.year; renderKPIs(); });
+document.getElementById('yearSlider').addEventListener('change', ()=>renderAll());
+document.querySelectorAll('#genderBtns .cbtn').forEach(b=>b.onclick=()=>{ state.gender=b.dataset.g; document.querySelectorAll('#genderBtns .cbtn').forEach(x=>x.classList.toggle('on', x===b)); renderAll(); });
+renderAll();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "project": "HR Analytics — Germany",
+  "project": "HR Analytics: Germany",
   "dataset": "MySQL employees sample database (datacharmer/test_db)",
   "dataset_credit": "Created by Fusheng Wang and Carlo Zaniolo at Siemens Corporate Research; schema by Giuseppe Maxia; relational export by Patrick Crews.",
   "honesty_note": "Published SAMPLE data (generated test data), NOT a real company's real employee records. The dashboard is a German industrial company's HR cockpit built on this data.",
@@ -62,7 +62,7 @@
    },
    {
     "id": "q02",
-    "title": "Hires vs leavers — is the workforce growing?",
+    "title": "Hires vs leavers: is the workforce growing?",
     "visual": "waterfall"
    },
    {
@@ -117,7 +117,7 @@
    },
    {
     "id": "q13",
-    "title": "How many managers per department — and their span of control?",
+    "title": "How many managers per department, and their span of control?",
     "visual": "bar"
    },
    {
@@ -2594,11 +2594,11 @@
   "q10": "Women 71,964 vs men 72,045 · gap 0.1% · current salaries only",
   "q11": "7 titles · most common: Senior Engineer (85,939)",
   "q12": "7 levels · Senior Engineer at the top",
-  "q13": "9 current managers · widest span: Development (61386.0)",
-  "q14": "Share of women by department — see the heatmap",
+  "q13": "9 current managers · widest span: Development (61,386)",
+  "q14": "Women's share by department, darkest = highest share",
   "q15": "Hires by first department and hire year, 1985–2002",
-  "q16": "Highest: Senior Engineer (70,823)",
-  "q17": "Each bubble is a tenure band — size is headcount",
+  "q16": "Highest: Senior Staff (80,706) · lowest: Assistant Engineer (57,318)",
+  "q17": "Each bubble is a tenure band: size is headcount",
   "q18": "Average salary set in 1990 vs 2001, by department at the time",
   "q19": "One cell = 1% of 240,124 current employees",
   "q20": "240,124 today vs peak 266,209 in 1997",
