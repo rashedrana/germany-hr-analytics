@@ -1,4 +1,4 @@
-# Raw dataset — local only, never committed (168 MB)
+# Raw dataset, local only, never committed (168 MB)
 test_db-master/
 *.dump
 
@@ -11,5 +11,5 @@ venv/
 # Editors / OS
 .DS_Store
 *.swp
-# Download archive — local only
+# Download archive, local only
 test_db.zip

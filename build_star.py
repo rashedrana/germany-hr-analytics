@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HR Analytics — Stage 2: star schema + dashboard data.json.
+"""HR Analytics: Stage 2: star schema + dashboard data.json.
 
 Reads the six MySQL "employees" sample-database dump tables from
 test_db-master/ (local only, never committed) and builds:
@@ -80,7 +80,7 @@ SALARY_BANDS = ["<40k", "40–50k", "50–60k", "60–70k", "70–80k",
 QUESTIONS = [
     ("q01", "How has headcount changed over time?", "line",
      "headcount_by_year"),
-    ("q02", "Hires vs leavers — is the workforce growing?", "waterfall",
+    ("q02", "Hires vs leavers: is the workforce growing?", "waterfall",
      "headcount_waterfall"),
     ("q03", "Which department is the largest today?", "bar",
      "headcount_by_dept"),
@@ -98,7 +98,7 @@ QUESTIONS = [
      "titles_current"),
     ("q12", "What does the title pyramid look like?", "funnel",
      "title_pyramid"),
-    ("q13", "How many managers per department — and their span of control?",
+    ("q13", "How many managers per department, and their span of control?",
      "bar", "managers"),
     ("q14", "Gender mix by department", "heatmap", "dept_gender_heatmap"),
     ("q15", "When was each department's workforce hired?", "heatmap",
@@ -133,7 +133,7 @@ def iter_tuples(path):
             if not s:
                 continue
             if s.startswith("INSERT INTO"):
-                # First tuple rides on the INSERT line — except in
+                # First tuple rides on the INSERT line, except in
                 # load_departments.dump / load_dept_manager.dump, where
                 # VALUES stands alone and the tuples follow on later lines.
                 rest = s[s.find("VALUES") + len("VALUES"):]
@@ -146,7 +146,7 @@ def iter_tuples(path):
                 inner = s[a + 1:b]
                 yield next(csv.reader([inner], quotechar="'",
                                       skipinitialspace=True))
-            else:  # pragma: no cover - would be a format change upstream
+            else:  # pragma: no cover: would be a format change upstream
                 raise ValueError(f"unexpected line in {path.name}: {s[:80]!r}")
 
 
@@ -190,12 +190,12 @@ def _flush_dept_emp(emp_no, rows, dept_intervals, leave_year,
     """Fold one employee's dept_emp rows into the aggregates.
 
     Data quirk (4 employees: 91899, 228322, 469544, 496147): two rows
-    share one from_date — an open-ended row plus a zero-length row
+    share one from_date, an open-ended row plus a zero-length row
     (from_date == to_date, a same-day transfer artefact). "Current"
     therefore means ANY row open-ended, not "the latest row is
     open-ended". Zero-length rows are ignored here when a real row
     exists; 21 further employees have ONLY a zero-length row (one day
-    in a department, then nothing) — they keep that row and count as
+    in a department, then nothing). They keep that row and count as
     leavers in that row's year.
     """
     live = [f for f in rows if f[2] != f[3]]
@@ -226,7 +226,7 @@ def main():
     errors = []
     counts = {}
 
-    # ---- dim_employee -------------------------------------------------
+    # dim_employee
     # emp_no -> (gender, birth_ord, hire_ord); hire_year map.
     emp = {}
     hire_year = {}
@@ -249,7 +249,7 @@ def main():
             n += 1
     counts["employees"] = n
 
-    # ---- dim_department ----------------------------------------------
+    # dim_department
     dept_name = {}
     n = 0
     with open(STAR / "dim_department.csv", "w", newline="",
@@ -262,7 +262,7 @@ def main():
             n += 1
     counts["departments"] = n
 
-    # ---- dim_date ------------------------------------------------------
+    # dim_date
     with open(STAR / "dim_date.csv", "w", newline="",
               encoding="utf-8") as fh:
         w = csv.writer(fh, lineterminator="\n")
@@ -273,7 +273,7 @@ def main():
                         (d.month - 1) // 3 + 1])
             d += timedelta(days=1)
 
-    # ---- fact_dept_assignment (dept_emp) -------------------------------
+    # fact_dept_assignment (dept_emp)
     # dept intervals per employee, for the salary-slope join and the
     # department-flow sankey. Rows are grouped by emp_no in the dump.
     dept_intervals = defaultdict(list)
@@ -309,7 +309,7 @@ def main():
     current_headcount = len(current_emps)
     leavers_total = len(leave_year)
 
-    # ---- fact_dept_manager --------------------------------------------
+    # fact_dept_manager
     managers_by_dept = Counter()   # current managers per dept
     n = 0
     with open(STAR / "fact_dept_manager.csv", "w", newline="",
@@ -323,7 +323,7 @@ def main():
             n += 1
     counts["dept_manager"] = n
 
-    # ---- fact_title -----------------------------------------------------
+    # fact_title
     current_title = {}       # emp_no -> title, current employees only
     n = 0
     with open(STAR / "fact_title.csv", "w", newline="",
@@ -337,7 +337,7 @@ def main():
             n += 1
     counts["titles"] = n
 
-    # ---- fact_salary (split into 6 files by emp_no) --------------------
+    # fact_salary (split into 6 files by emp_no)
     salary_handles = []
     salary_writers = []
     salary_files = []
@@ -393,17 +393,17 @@ def main():
     for fh in salary_handles:
         fh.close()
 
-    # ---- verify raw counts before computing anything --------------------
+    # verify raw counts before computing anything
     for table, expected in EXPECTED.items():
         if counts[table] != expected:
             errors.append(f"{table}: got {counts[table]:,}, "
                           f"expected {expected:,}")
     if errors:
-        print("COUNT MISMATCH — nothing written to data.json:")
+        print("COUNT MISMATCH: nothing written to data.json:")
         print("\n".join(errors))
         return 1
 
-    # ---- aggregates (single linear pass over current employees) ---------
+    # aggregates (single linear pass over current employees)
     hires = [hires_by_year.get(y, 0) for y in YEARS]
     leavers_by_year = Counter(leave_year.values())
     leavers = [leavers_by_year.get(y, 0) for y in YEARS]
@@ -561,7 +561,7 @@ def main():
                       "value": headcount_by_year[-1]["headcount"],
                       "kind": "end"})
 
-    # ---- reconciliation ---------------------------------------------------
+    # reconciliation
     checks = {
         "headcount_by_dept": sum(r["headcount"] for r in headcount_by_dept),
         "gender_overall": sum(gender_overall.values()),
@@ -585,11 +585,11 @@ def main():
             errors.append(f"reconciliation {name}: {value:,} != "
                           f"target {target:,}")
     if errors:
-        print("RECONCILIATION FAILED — data.json NOT written:")
+        print("RECONCILIATION FAILED: data.json NOT written:")
         print("\n".join(errors))
         return 1
 
-    # ---- panel statistics lines -------------------------------------------
+    # panel statistics lines
     f_share = round(100 * gender_overall["F"] / current_headcount, 1)
     m_avg = avg_salary_by_gender[1]["avg_salary"]
     f_avg = avg_salary_by_gender[0]["avg_salary"]
@@ -632,11 +632,11 @@ def main():
                f"{titles_current[0]['title']} at the top",
         "q13": f"{sum(managers_by_dept.values())} current managers · "
                f"widest span: {managers[0]['dept']} ({managers[0]['span']})",
-        "q14": "Share of women by department — see the heatmap",
+        "q14": "Women's share by department, darkest = highest share",
         "q15": "Hires by first department and hire year, 1985–2002",
         "q16": f"Highest: {avg_salary_by_title[0]['title']} "
                f"({avg_salary_by_title[0]['avg_salary']:,})",
-        "q17": "Each bubble is a tenure band — size is headcount",
+        "q17": "Each bubble is a tenure band: size is headcount",
         "q18": "Average salary set in 1990 vs 2001, by department at the time",
         "q19": f"One cell = 1% of {current_headcount:,} current employees",
         "q20": f"{current_headcount:,} today vs peak {peak['headcount']:,} "
@@ -646,7 +646,7 @@ def main():
 
     data = {
         "meta": {
-            "project": "HR Analytics — Germany",
+            "project": "HR Analytics: Germany",
             "dataset": "MySQL employees sample database "
                        "(datacharmer/test_db)",
             "dataset_credit": "Created by Fusheng Wang and Carlo Zaniolo "

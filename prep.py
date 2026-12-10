@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HR Analytics — data inventory (Stage 1).
+"""HR Analytics: data inventory (Stage 1).
 
 Reads the six MySQL "employees" sample-database dump tables from
 test_db-master/ and verifies their row counts against the figures MySQL
@@ -10,7 +10,7 @@ sits on its own line, so a naive `wc -l` is wrong in two cases:
   * departments / dept_manager: the INSERT header line carries no row, and
     dept_manager has a blank line between tuples;
   * load_salaries3.dump ends with a stray blank line (line 929,732) after
-    the final row — 2,844,048 lines but only 2,844,047 data rows.
+    the final row, 2,844,048 lines but only 2,844,047 data rows.
 
 Run:  python3 prep.py
 Exit: 0 when every count matches the published figures, 1 otherwise.
@@ -63,7 +63,7 @@ def count_rows(path: Path) -> dict:
                 rows += 1
         elif s.startswith("("):
             rows += 1
-        else:  # pragma: no cover - would be a format change upstream
+        else:  # pragma: no cover: would be a format change upstream
             print(f"WARNING: unexpected line in {path.name}: {s[:80]!r}",
                   file=sys.stderr)
     # The trailing '' from split() was counted as a blank line; remove it.
@@ -73,7 +73,7 @@ def count_rows(path: Path) -> dict:
 
 
 def main() -> int:
-    print("MySQL employees sample database — row-count verification")
+    print("MySQL employees sample database: row-count verification")
     print(f"Source dir: {RAW_DIR}")
     print(f"{'file':<24} {'lines':>9} {'rows':>9} {'blank':>6} "
           f"{'expected':>9}  result")
@@ -110,13 +110,13 @@ def main() -> int:
     print("Finding: load_salaries3.dump has one stray blank line at the end")
     print("(line 929,732, after the final row (499999,77303,'2001-11-29',")
     print("'9999-01-01');). It adds one to `wc -l` but holds no data, so")
-    print("2,844,048 lines = 2,844,047 rows — exactly the published figure.")
+    print("2,844,048 lines = 2,844,047 rows, exactly the published figure.")
 
     total = sum(results.values())
     print()
     print(f"Total data rows across all six tables: {total:,}")
     print("All counts match the published figures." if ok
-          else "MISMATCH FOUND — see above.")
+          else "MISMATCH FOUND: see above.")
     return 0 if ok else 1
 
 

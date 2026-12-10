@@ -33,10 +33,10 @@ below on the salaries files.
 |---|---|---|
 | employees | 300,024 | one row per employee |
 | departments | 9 | one row per department |
-| dept_emp | 331,603 | one row per employee–department assignment |
+| dept_emp | 331,603 | one row per employee-department assignment |
 | dept_manager | 24 | one row per manager assignment |
-| titles | 443,308 | one row per employee–title period |
-| salaries | 2,844,047 | one row per employee–salary period |
+| titles | 443,308 | one row per employee-title period |
+| salaries | 2,844,047 | one row per employee-salary period |
 | **Total** | **3,919,015** | |
 
 Salary periods by file: `load_salaries1.dump` 967,330; `load_salaries2.dump`
@@ -55,7 +55,7 @@ ignored by the parser. `prep.py` verifies this on every run.
 21 business questions, each with its own visual type (headcount trend,
 department mix, tenure and age structure, salary bands and growth, title
 pyramid, manager spans, gender share, hiring and leaving patterns, and more),
-with a statistics line under every panel and a visible data-source panel —
+with a statistics line under every panel and a visible data-source panel,
 the same series standard as the Energy, Industry, EV, Sales and Accident
 Black Spots dashboards.
 
@@ -65,7 +65,7 @@ Black Spots dashboards.
 |---|---|
 | `prep.py` | Data inventory: reads the six dump tables, prints verified row counts, checks them against the published figures |
 | `build_star.py` | Stage 2 ETL: builds the star schema + `dashboard/data.json`, verifies every count and reconciles every aggregate (exit 1 on any mismatch) |
-| `data/star/` | Star-schema CSVs: `dim_employee` (300,024), `dim_department` (9), `dim_date` (6,574), `fact_dept_assignment` (331,603), `fact_dept_manager` (24), `fact_title` (443,308), `fact_salary_1..6` (2,844,047) — 3,919,015 rows total |
+| `data/star/` | Star-schema CSVs: `dim_employee` (300,024), `dim_department` (9), `dim_date` (6,574), `fact_dept_assignment` (331,603), `fact_dept_manager` (24), `fact_title` (443,308), `fact_salary_1..6` (2,844,047), 3,919,015 rows total |
 | `dashboard/` | Web dashboard (`index.html`, `data.json`) and the Power BI package (`powerbi/`) |
 | `notebooks/` | Key-numbers notebook reproducing the dashboard's headline figures |
 | `outputs/` | Excel KPI workbook |
