@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Analytics Dashboard: Data Model</title>
+<meta name="description" content="Star schema data model, table dictionary and data preparation behind the HR Analytics dashboard by Rashed Rana. Data: MySQL employees sample database (Siemens Corporate Research).">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2733; --muted:#68727e; --border:#e3e7ec;
+  --accent:#1d4ed8; --accent2:#0e7490;
+  --shadow:0 6px 22px rgba(20,40,70,.08); --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 46px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:25px;line-height:1.2}
+h1 .thin{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--card);padding:7px 12px;border-radius:999px;color:var(--ink);text-decoration:none}
+.links a:hover{border-color:var(--accent);color:var(--accent)}
+.links a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.panel h3{font-size:13px;letter-spacing:1.1px;color:var(--muted);margin-bottom:10px;text-transform:uppercase}
+.lead{font-size:14.5px;line-height:1.65;margin-bottom:14px}
+.lead b{color:var(--accent)}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.svgb{fill:#ffffff;stroke:#e3e7ec}
+.svgf{fill:#e8effc;stroke:#1d4ed8;stroke-width:1.5}
+.svgl{stroke:#1d4ed8;stroke-width:1.3;opacity:.55}
+.svgt{fill:#1c2733;font-weight:600}
+.svgs{fill:#68727e}
+.svgn{fill:#1d4ed8;font-weight:600}
+.caption{font-size:12px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.6}
+.scrollx{overflow-x:auto}
+table.dict{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
+.dict th{text-align:left;font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--border)}
+.dict td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+.dict tr:last-child td{border-bottom:none}
+.dict td.t{font-weight:700;white-space:nowrap}
+.dict td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.dict .k{color:var(--muted)}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.7px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted);margin-left:8px;vertical-align:2px;text-transform:uppercase}
+.tag.fact{color:var(--accent);border-color:var(--accent)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.subbox{border:1px solid var(--border);border-radius:10px;padding:14px}
+.subbox h4{font-size:13.5px;margin-bottom:6px}
+.subbox p{font-size:13px;color:var(--muted);line-height:1.65}
+ul.clean{margin:0;padding-left:18px;font-size:13.5px;line-height:1.7}
+ul.clean li{margin-bottom:7px}
+code{font-size:12.5px;background:#eef1f4;border-radius:4px;padding:1px 5px}
+footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:18px}
+footer a{color:var(--accent)}
+@media (max-width:860px){ .cols{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>HR Analytics <span class="thin">Data Model</span></h1>
+      <div class="sub">How the dashboard&rsquo;s Power BI model is structured, and how the data was prepared &middot; Data: MySQL employees sample database</div>
+    </div>
+    <div class="links">
+      <a href="index.html">Dashboard</a>
+      <a href="model.html" class="on">Data Model</a>
+      <a href="https://github.com/rashedrana/germany-hr-analytics" target="_blank" rel="noopener">GitHub Project</a>
+      <a href="https://rashedrana.github.io" target="_blank" rel="noopener">Portfolio</a>
+    </div>
+  </header>
+
+  <p class="lead">Star schema &middot; <b>4 fact tables</b> &middot; <b>3 dimensions</b> &middot; built on the full MySQL employees sample database: <b>300,024 employees</b> in <b>9 departments</b>, with FactSalary carrying <b>2,844,047 salary periods</b> &middot; Source: MySQL &ldquo;employees&rdquo; sample database (<code>datacharmer/test_db</code>), created at Siemens Corporate Research. Published sample data, not a real company&rsquo;s real employee records.</p>
+
+  <div class="panel">
+    <h3>Star schema</h3>
+    <svg viewBox="0 0 1000 360" role="img" aria-label="Star schema diagram: three dimensions above four fact tables">
+      <line class="svgl" x1="180" y1="82" x2="140" y2="262"/>
+      <line class="svgl" x1="180" y1="82" x2="380" y2="262"/>
+      <line class="svgl" x1="180" y1="82" x2="620" y2="262"/>
+      <line class="svgl" x1="180" y1="82" x2="860" y2="262"/>
+      <line class="svgl" x1="500" y1="82" x2="140" y2="262"/>
+      <line class="svgl" x1="500" y1="82" x2="860" y2="262"/>
+      <line class="svgl" x1="820" y1="82" x2="140" y2="262"/>
+      <line class="svgl" x1="820" y1="82" x2="380" y2="262"/>
+      <line class="svgl" x1="820" y1="82" x2="620" y2="262"/>
+      <line class="svgl" x1="820" y1="82" x2="860" y2="262"/>
+      <rect class="svgb" x="80" y="30" width="200" height="52" rx="9"/>
+      <text class="svgt" x="180" y="53" text-anchor="middle" font-size="12.5">DimEmployee</text>
+      <text class="svgs" x="180" y="71" text-anchor="middle" font-size="10.5">300,024 rows &middot; emp_no PK</text>
+      <rect class="svgb" x="400" y="30" width="200" height="52" rx="9"/>
+      <text class="svgt" x="500" y="53" text-anchor="middle" font-size="12.5">DimDepartment</text>
+      <text class="svgs" x="500" y="71" text-anchor="middle" font-size="10.5">9 rows &middot; dept_no PK</text>
+      <rect class="svgb" x="720" y="30" width="200" height="52" rx="9"/>
+      <text class="svgt" x="820" y="53" text-anchor="middle" font-size="12.5">DimDate</text>
+      <text class="svgs" x="820" y="71" text-anchor="middle" font-size="10.5">6,574 rows &middot; 1985 to 2002</text>
+      <rect class="svgf" x="30" y="262" width="220" height="64" rx="9"/>
+      <text class="svgt" x="140" y="291" text-anchor="middle" font-size="12.5">FactDeptAssignment</text>
+      <text class="svgs" x="140" y="309" text-anchor="middle" font-size="10.5">331,603 rows &middot; employee &times; department</text>
+      <rect class="svgf" x="270" y="262" width="220" height="64" rx="9"/>
+      <text class="svgt" x="380" y="291" text-anchor="middle" font-size="12.5">FactTitle</text>
+      <text class="svgs" x="380" y="309" text-anchor="middle" font-size="10.5">443,308 rows &middot; employee &times; title period</text>
+      <rect class="svgf" x="510" y="262" width="220" height="64" rx="9"/>
+      <text class="svgt" x="620" y="291" text-anchor="middle" font-size="12.5">FactSalary</text>
+      <text class="svgs" x="620" y="309" text-anchor="middle" font-size="10.5">2,844,047 rows &middot; employee &times; salary period</text>
+      <rect class="svgf" x="750" y="262" width="220" height="64" rx="9"/>
+      <text class="svgt" x="860" y="291" text-anchor="middle" font-size="12.5">FactDeptManager</text>
+      <text class="svgs" x="860" y="309" text-anchor="middle" font-size="10.5">24 rows &middot; manager assignment</text>
+      <text class="svgn" x="150" y="180" font-size="10">1 &#8594; *</text>
+      <text class="svgn" x="490" y="180" font-size="10">1 &#8594; *</text>
+      <text class="svgn" x="830" y="180" font-size="10">1 &#8594; *</text>
+    </svg>
+    <div class="caption">DimEmployee joins to all four facts on <code>emp_no</code>; DimDepartment joins to FactDeptAssignment and FactDeptManager on <code>dept_no</code>; DimDate joins to each fact&rsquo;s <code>from_date</code>, with the <code>to_date</code> relationships kept inactive and switched on per visual with USERELATIONSHIP. Relationships run one way, from dimensions to facts. FactSalary ships as six CSV parts that are appended into one Power BI table.</div>
+  </div>
+
+  <div class="panel">
+    <h3>Table dictionary</h3>
+    <div class="scrollx"><table class="dict">
+      <tr><th>Table</th><th>Grain</th><th style="text-align:right">Rows</th><th>Key columns &amp; contents</th></tr>
+      <tr><td class="t">DimEmployee<span class="tag">Dim</span></td><td>employee</td><td class="n">300,024</td><td>emp_no <span class="k">(PK)</span> &middot; first_name, last_name, gender, birth_date, hire_date</td></tr>
+      <tr><td class="t">DimDepartment<span class="tag">Dim</span></td><td>department</td><td class="n">9</td><td>dept_no <span class="k">(PK)</span> &middot; dept_name (Marketing, Finance, Human Resources, Production, Development, Quality Management, Sales, Research, Customer Service)</td></tr>
+      <tr><td class="t">DimDate<span class="tag">Dim</span></td><td>day</td><td class="n">6,574</td><td>date <span class="k">(PK, generated)</span> &middot; year, month, quarter, covering 1985-01-01 to 2002-12-31</td></tr>
+      <tr><td class="t">FactDeptAssignment<span class="tag fact">Fact</span></td><td>employee and department assignment</td><td class="n">331,603</td><td>emp_no, dept_no <span class="k">(FKs)</span> &middot; from_date, to_date (9999-01-01 means still in this department)</td></tr>
+      <tr><td class="t">FactTitle<span class="tag fact">Fact</span></td><td>employee and title period</td><td class="n">443,308</td><td>emp_no <span class="k">(FK)</span> &middot; title (7 titles), from_date, to_date</td></tr>
+      <tr><td class="t">FactSalary<span class="tag fact">Fact</span></td><td>employee and salary period</td><td class="n">2,844,047</td><td>emp_no <span class="k">(FK)</span> &middot; salary, from_date, to_date; stored as six CSV parts of about 475,000 rows each</td></tr>
+      <tr><td class="t">FactDeptManager<span class="tag fact">Fact</span></td><td>manager assignment</td><td class="n">24</td><td>emp_no, dept_no <span class="k">(FKs)</span> &middot; from_date, to_date (9 current, one per department)</td></tr>
+    </table></div>
+    <div class="caption" style="text-align:left">The six source tables hold <b>3,919,015 rows</b> in total, exactly the published figures. The star schema adds the generated DimDate (6,574 rows), so the seven model tables hold 3,925,589 rows. Every count was verified against the raw MySQL dumps by <code>prep.py</code> and reconciled by <code>build_star.py</code> before anything was written.</div>
+  </div>
+
+  <div class="panel">
+    <h3>Structured &amp; unstructured data</h3>
+    <div class="cols">
+      <div class="subbox"><h4>Structured data</h4><p>The source is a fully structured relational database: six MySQL tables with typed columns, keys and date ranges on every history row. Department, title, salary and manager history are all stored the same way, as periods with a <code>from_date</code> and a <code>to_date</code>, which is what makes the star schema above a direct reshaping rather than a redesign.</p></div>
+      <div class="subbox"><h4>Unstructured data</h4><p>There is none. The sample database contains no free text, documents or comments, so no text processing was needed. The only text values in the model are names, department names and the seven job titles, all kept exactly as published.</p></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>How the data was cleaned</h3>
+    <ul class="clean">
+      <li><b>Nothing was invented and nothing was dropped.</b> The raw MySQL insert dumps were parsed tuple by tuple and written out as star schema CSVs with the same values. Row counts match the published figures table by table, and the build script stops with an error if any count or reconciliation sum disagrees.</li>
+      <li><b>&ldquo;Current&rdquo; is a fact, not a filter on the employee table.</b> A current employee has an open department assignment (<code>to_date = 9999-01-01</code>) at the 1 Jan 2002 reference date: 240,124 people. The same open row rule gives 240,124 current titles and 240,124 current salaries, and all three counts agreeing is the main reconciliation check. The remaining 59,900 employees are leavers.</li>
+      <li><b>Two salary averages exist, and both are used.</b> The average of one current salary row per employee is about 72,012. The average of all salary periods starting in a year runs from 53,182 in 1985 to 72,684 in 2002. They differ because the yearly average weights people by how many salary periods they had, so the dashboard never mixes the two in one panel. Salary figures stay in the dataset&rsquo;s own units (US dollars in the original sample data) and are shown as published.</li>
+      <li><b>Age and tenure are as of 1 Jan 2002</b>, computed from <code>birth_date</code> and <code>hire_date</code>. Only the 35 to 39, 40 to 44 and 45 to 49 age bands are populated, and only 1,207 current employees have under 3 years of tenure, because hiring effectively stopped after 1999.</li>
+      <li><b>Quirks found in the source, kept visible.</b> Four employees have a same day department row (an open row plus a zero length row), so &ldquo;current&rdquo; means any row open, not the latest row open. Twenty one employees have only a zero length department row and count as leavers. One stray blank line at the end of the third raw salary dump is not a data row, which is why the salary files hold 2,844,048 lines but 2,844,047 rows. Zero length rows stay in the fact CSVs exactly as published; they are only ignored when deciding status and department moves.</li>
+      <li><b>Salary files are split by row count, not by employee.</b> One salary CSV would be about 100 MB, over GitHub&rsquo;s file limit, so FactSalary ships as six parts of 475,000 rows. Employee numbers correlate with hire date in this dataset, so splitting by employee number would have produced very uneven parts. Append all six parts in Power Query; part boundaries fall mid employee.</li>
+      <li><b>Manager spans are a data quirk, not an org chart.</b> Each department has exactly one current manager row, so the span of control equals the whole department (61,386 people in Development). The dashboard says so on that panel instead of presenting it as a real reporting line.</li>
+      <li><b>Department moves</b> come from consecutive FactDeptAssignment rows for the same employee, ordered by <code>from_date</code>. Development to Production is the largest flow, with 4,407 moves.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Model documentation for the Power BI edition of this dashboard. The star schema CSVs live in the repo under <code>data/star/</code>, and the DAX measures, business questions, layout spec and text model diagram live under <code>dashboard/powerbi/</code>. Source: MySQL &ldquo;employees&rdquo; sample database (<code>datacharmer/test_db</code>), created by Fusheng Wang and Carlo Zaniolo at Siemens Corporate Research, schema by Giuseppe Maxia, relational export by Patrick Crews. Published sample data, not a real company&rsquo;s real employee records.
+    Built by <strong>Rashed Rana</strong> &middot; <a href="index.html">Back to the dashboard</a>
+  </footer>
+</div>
+</body>
+</html>
