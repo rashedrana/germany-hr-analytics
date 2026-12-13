@@ -50,7 +50,7 @@ blank line at the end of `load_salaries3.dump` (line 929,732, after the final
 row `(499999,77303,'2001-11-29','9999-01-01');`). It contains no data and is
 ignored by the parser. `prep.py` verifies this on every run.
 
-## Planned scope
+## Scope
 
 21 business questions, each with its own visual type (headcount trend,
 department mix, tenure and age structure, salary bands and growth, title
@@ -66,7 +66,10 @@ Black Spots dashboards.
 | `prep.py` | Data inventory: reads the six dump tables, prints verified row counts, checks them against the published figures |
 | `build_star.py` | Stage 2 ETL: builds the star schema + `dashboard/data.json`, verifies every count and reconciles every aggregate (exit 1 on any mismatch) |
 | `data/star/` | Star-schema CSVs: `dim_employee` (300,024), `dim_department` (9), `dim_date` (6,574), `fact_dept_assignment` (331,603), `fact_dept_manager` (24), `fact_title` (443,308), `fact_salary_1..6` (2,844,047), 3,919,015 rows total |
-| `dashboard/` | Web dashboard (`index.html`, `data.json`) and the Power BI package (`powerbi/`) |
+| `dashboard/` | Web dashboard (`index.html`, `data.json`, `model.html`) and the Power BI package (`powerbi/`) |
+| `sql/queries.sql` | 12 SQL queries on the star schema, tested against the CSVs |
+| `DATA_DICTIONARY.md` | Data dictionary for every table and column |
+| `README_DE.md` | German README |
 | `notebooks/` | Key-numbers notebook reproducing the dashboard's headline figures |
 | `outputs/` | Excel KPI workbook |
 | `PIPELINE.md` | How the star schema is built from the raw dumps (Stage 2) |
@@ -78,7 +81,10 @@ Black Spots dashboards.
 python3 prep.py   # verify the raw data against the published counts
 ```
 
-The star schema, dashboard page, Power BI package, Data Model page and the
-remaining series artefacts (queries.sql, notebook, KPI workbook, data
-dictionary, README_DE.md) are built in stages; see the stage log in the
-project notes.
+```bash
+python3 build_star.py  # rebuild the star schema + dashboard/data.json
+```
+
+The star schema, dashboard page, Power BI package, Data Model page,
+queries.sql, key-numbers notebook, Excel KPI workbook, data dictionary
+and German README are all in this repo.
